@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>班级梦想小屋 · 教师工作台</title>
+  <style>
+    :root {
+      --bg: linear-gradient(145deg, #fff8f0 0%, #ffe8dc 45%, #fff5e6 100%);
+      --card: #ffffff;
+      --accent: #ff9f66;
+      --accent2: #6ec6ff;
+      --text: #3d3429;
+      --muted: #8a7d72;
+      --radius: 18px;
+      --shadow: 0 8px 28px rgba(255, 140, 90, 0.18);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; color: var(--text); background: var(--bg); }
+    button, input, select, textarea { font-family: inherit; font-size: 16px; min-height: 44px; }
+    .hidden { display: none !important; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(61, 52, 41, 0.45);
+      display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal {
+      background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+      max-width: 560px; width: 100%; max-height: 90vh; overflow: auto; padding: 22px;
+    }
+    .modal.wide { max-width: 920px; }
+    h1, h2, h3 { margin: 0 0 12px; font-weight: 700; }
+    h2 { font-size: 1.25rem; }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 18px; cursor: pointer; font-weight: 600;
+      background: linear-gradient(135deg, #ffb380, #ff8a5c); color: #fff; box-shadow: 0 4px 14px rgba(255, 138, 92, 0.35);
+      min-height: 44px; touch-action: manipulation;
+    }
+    .btn.secondary { background: linear-gradient(135deg, #b8e0ff, #7ec8ff); color: #1a3d5c; box-shadow: 0 4px 14px rgba(100, 180, 255, 0.35); }
+    .btn.ghost { background: #f5f0eb; color: var(--text); box-shadow: none; }
+    .btn.danger { background: linear-gradient(135deg, #ff8a8a, #ff6b6b); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--muted); font-size: 14px; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%; border: 2px solid #f0e4d8; border-radius: 12px; padding: 10px 12px; background: #fffdf9;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      padding: 10px 14px; border-radius: 12px; background: #f5f0eb; cursor: pointer; font-weight: 600; min-height: 44px;
+      display: inline-flex; align-items: center;
+    }
+    .tab.active { background: linear-gradient(135deg, #ffe0c8, #ffd0a8); color: #5c3d2e; }
+    .tab-panel.hidden { display: none; }
+    #app { display: flex; flex-direction: column; min-height: 100vh; }
+    @media (min-width: 900px) {
+      #app { flex-direction: row; align-items: stretch; }
+      .sidebar { width: 300px; flex-shrink: 0; border-right: 2px solid rgba(255, 180, 140, 0.35); }
+      .main { flex: 1; }
+    }
+    .sidebar {
+      background: rgba(255, 255, 255, 0.92); padding: 16px; backdrop-filter: blur(8px);
+      display: flex; flex-direction: column;
+    }
+    #sidebar-normal {
+      display: flex; flex-direction: column; flex: 1; min-height: 0;
+    }
+    .sidebar-centered {
+      display: flex; flex-direction: column; align-items: center; width: 100%;
+    }
+    @media (min-width: 900px) {
+      .sidebar { min-height: 100vh; }
+      .sidebar-centered {
+        flex: 1; justify-content: center; padding: 12px 0;
+      }
+    }
+    @media (max-width: 899px) {
+      .sidebar-centered { padding-bottom: 8px; }
+    }
+    .class-head {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px;
+      width: 100%; max-width: 280px; text-align: left;
+    }
+    .class-avatar {
+      width: 64px; height: 64px; border-radius: 20px; background: #fff3e8; display: flex;
+      align-items: center; justify-content: center; font-size: 2rem; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .class-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .class-select { width: 100%; margin-top: 6px; }
+    .avatar-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .avatar-pick {
+      width: 48px; height: 48px; border-radius: 14px; border: 3px solid transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: #fff8f0;
+    }
+    .avatar-pick.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 159, 102, 0.4); }
+    .nav-btns {
+      display: flex; flex-direction: column; gap: 10px; margin: 0; width: 100%; max-width: 280px;
+    }
+    .nav-btns .btn { text-align: center; justify-content: center; width: 100%; }
+    .podium {
+      flex-shrink: 0; width: 100%; margin-top: auto; padding-top: 20px; border-top: 2px dashed #f0dcc8;
+    }
+    @media (max-width: 899px) {
+      .podium { margin-top: 36px; }
+    }
+    .podium h3 { font-size: 1rem; color: var(--muted); text-align: center; margin-bottom: 10px; }
+    .podium-chart {
+      width: 100%;
+      padding: 4px 2px 0;
+    }
+    .podium-bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      align-items: end;
+      min-height: 128px;
+      padding-bottom: 4px;
+      border-bottom: 3px solid #e8d8cc;
+    }
+    .podium-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: stretch;
+      min-width: 0;
+    }
+    .podium-bar {
+      border-radius: 10px 10px 4px 4px;
+      padding: 8px 4px 10px;
+      text-align: center;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    .podium-bar--a {
+      background: linear-gradient(180deg, #f2f2f2 0%, #c5c5c5 100%);
+      border: 2px solid #b8b8b8;
+      color: #333;
+    }
+    .podium-bar--b {
+      background: linear-gradient(180deg, #fff4c8 0%, #f0c14a 100%);
+      border: 2px solid #e6a820;
+      color: #4a3500;
+    }
+    .podium-bar--c {
+      background: linear-gradient(180deg, #ffe8d0 0%, #d4a06a 100%);
+      border: 2px solid #c48852;
+      color: #4a3018;
+    }
+    .podium-bar-names {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-all;
+    }
+    .podium-bar-house {
+      font-size: 11px;
+      line-height: 1.2;
+      opacity: 0.95;
+    }
+    .podium-bar-house img {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+      border-radius: 4px;
+    }
+    .podium-cell--empty .podium-bar-placeholder {
+      height: 12px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.04);
+      margin: 0 4px;
+    }
+    .main { padding: 16px; padding-bottom: calc(120px + var(--safe-bottom)); flex: 1; }
+    @media (min-width: 900px) {
+      .main { padding-bottom: 24px; }
+    }
+    .student-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .student-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .student-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+      position: relative; border: 2px solid #ffe8d8;
+    }
+    .student-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px;
+    }
+    .card-house-preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      background: linear-gradient(165deg, #dff4ff 0%, #fff8f0 45%, #ffe8d8 100%);
+      display: block;
+      overflow: hidden;
+      position: relative;
+      border: 2px solid #ffd0b8;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(255, 159, 102, 0.18);
+    }
+    .card-house-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-house-preview.is-emoji-fallback {
+      font-size: clamp(2.25rem, 20vw, 4.25rem);
+      line-height: 1;
+    }
+    .house-preview-stack.is-emoji-fallback {
+      font-size: clamp(2.25rem, 20vw, 4.25rem);
+      line-height: 1;
+    }
+    .card-house-preview.sweep-dust::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.92) 50%, transparent 62%);
+      width: 55%;
+      left: 100%;
+      animation: sweep-dust-card 1s ease-out forwards;
+    }
+    @keyframes sweep-dust-card {
+      from { transform: translateX(0); }
+      to { transform: translateX(-220%); }
+    }
+    .upgrade-pop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2800;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .upgrade-pop-box {
+      background: linear-gradient(165deg, #fff8f0, #ffe0c8);
+      border-radius: 18px;
+      padding: 24px 28px;
+      max-width: 360px;
+      text-align: center;
+      border: 3px solid #ff9f66;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+      font-size: 18px;
+      font-weight: 700;
+      color: #5c3d2e;
+    }
+    .student-grid--compact .card-house-preview {
+      display: none;
+    }
+    .student-grid--compact .student-card {
+      gap: 6px;
+      padding: 10px 12px;
+    }
+    .student-card { position: relative; }
+    .house-preview-stack {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+    .house-preview-stack > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .house-dust-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 35% 30%, rgba(165, 145, 120, 0.2), rgba(110, 95, 80, 0.28));
+      pointer-events: none;
+      z-index: 2;
+      mix-blend-mode: multiply;
+      backdrop-filter: blur(1.2px) contrast(1.08) saturate(0.85);
+    }
+    .house-dust-particles {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .house-dust-particles span {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: radial-gradient(circle, rgba(235, 220, 190, 0.95), rgba(185, 165, 140, 0.22));
+      border-radius: 50%;
+      opacity: 0.82;
+      filter: blur(0.2px);
+      box-shadow: 0 0 8px rgba(210, 190, 160, 0.45);
+      animation: dust-float 5.2s ease-in-out infinite;
+    }
+    @keyframes dust-float {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0.3; }
+      45% { transform: translate3d(8px, -10px, 0) scale(1); opacity: 0.9; }
+      75% { transform: translate3d(-5px, -16px, 0) scale(0.9); opacity: 0.55; }
+    }
+    .house-sweep-beam {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%);
+      width: 60%;
+      left: 100%;
+      animation: sweep-beam 1.1s ease-out forwards;
+    }
+    @keyframes sweep-beam {
+      from { transform: translateX(0); }
+      to { transform: translateX(-220%); }
+    }
+    .house-preview-stack.is-sweeping .house-dust-overlay,
+    .house-preview-stack.is-sweeping .house-dust-particles { animation: dust-fade-out 0.9s forwards; }
+    @keyframes dust-fade-out { to { opacity: 0; } }
+    .house-fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+      border-radius: inherit;
+    }
+    .house-effects-off .house-fx-layer,
+    .house-effects-off .house-dust-particles,
+    .house-effects-off .house-dust-overlay { display: none !important; }
+    .fx-sparkle::before, .fx-sparkle::after {
+      content: '\u2728';
+      position: absolute;
+      font-size: 14px;
+      animation: fx-spark 1.8s ease-in-out infinite;
+    }
+    .fx-sparkle::before { left: 15%; top: 20%; animation-delay: 0s; }
+    .fx-sparkle::after { right: 18%; top: 55%; animation-delay: 0.7s; }
+    @keyframes fx-spark { 0%, 100% { opacity: 0.15; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.1); } }
+    .fx-rainbow {
+      box-shadow: inset 0 0 28px rgba(255, 100, 100, 0.35), inset 0 0 48px rgba(100, 255, 100, 0.2);
+      animation: fx-hue 4s linear infinite;
+    }
+    @keyframes fx-hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+    .fx-crystal::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(125deg, transparent 35%, rgba(255, 255, 255, 0.45) 48%, transparent 62%);
+      animation: fx-shine 3s ease-in-out infinite;
+    }
+    @keyframes fx-shine { 0%, 100% { transform: translateX(-30%) rotate(8deg); opacity: 0.3; } 50% { transform: translateX(30%) rotate(8deg); opacity: 0.9; } }
+    .fx-leaves::before {
+      content: '\uD83C\uDF43';
+      position: absolute;
+      left: 10%;
+      top: -10%;
+      font-size: 12px;
+      animation: fx-fall 4s linear infinite;
+    }
+    .fx-leaves::after {
+      content: '\uD83C\uDF41';
+      position: absolute;
+      left: 70%;
+      top: -15%;
+      font-size: 11px;
+      animation: fx-fall 5.5s linear infinite 1s;
+    }
+    @keyframes fx-fall { to { transform: translate(12px, 140%); opacity: 0.4; } }
+    .fx-rain::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(170deg, transparent, transparent 6px, rgba(120, 180, 255, 0.25) 6px, rgba(120, 180, 255, 0.25) 7px);
+      animation: fx-rain-move 1.2s linear infinite;
+    }
+    @keyframes fx-rain-move { to { background-position: 0 18px; } }
+    .fx-snow::before, .fx-snow::after {
+      content: '\u2744\uFE0F';
+      position: absolute;
+      font-size: 10px;
+      opacity: 0.85;
+      animation: fx-snow-fall 5s linear infinite;
+    }
+    .fx-snow::before { left: 20%; top: -5%; }
+    .fx-snow::after { left: 60%; top: -12%; animation-delay: 2.2s; font-size: 8px; }
+    @keyframes fx-snow-fall { to { transform: translate(-6px, 160%); opacity: 0.3; } }
+    .fx-stardust::before {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      border: 2px solid rgba(255, 220, 150, 0.35);
+      border-radius: 50%;
+      animation: fx-orbit 8s linear infinite;
+    }
+    @keyframes fx-orbit { to { transform: rotate(360deg); } }
+    .fx-candle::after {
+      content: '\uD83D\uDD6F';
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 16px;
+      animation: fx-flicker 0.4s ease-in-out infinite alternate;
+    }
+    @keyframes fx-flicker { from { opacity: 0.75; filter: brightness(0.9); } to { opacity: 1; filter: brightness(1.15); } }
+    .lv-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 10;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 10px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      line-height: 1.2;
+    }
+    .lv-badge.lv-1 { background: linear-gradient(135deg, #9e9e9e, #757575); }
+    .lv-badge.lv-2 { background: linear-gradient(135deg, #90a4ae, #607d8b); }
+    .lv-badge.lv-3 { background: linear-gradient(135deg, #81c784, #43a047); }
+    .lv-badge.lv-4 { background: linear-gradient(135deg, #4fc3f7, #0288d1); }
+    .lv-badge.lv-5 { background: linear-gradient(135deg, #7986cb, #3949ab); }
+    .lv-badge.lv-6 { background: linear-gradient(135deg, #ba68c8, #8e24aa); }
+    .lv-badge.lv-7 { background: linear-gradient(135deg, #ff8a65, #e64a19); }
+    .lv-badge.lv-8 { background: linear-gradient(135deg, #ffd54f, #f9a825); }
+    .lv-badge.lv-9 { background: linear-gradient(135deg, #ff7043, #d84315); }
+    .lv-badge.lv-10 { background: linear-gradient(135deg, #ffb300, #ff6f00); }
+    .lv-badge.lv-11 { background: linear-gradient(135deg, #ffe082, #ffc107); color: #4a3500; text-shadow: none; }
+    .house-custom-name {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6d4c41;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-top: 2px;
+    }
+    .house-custom-name:hover { background: rgba(255, 159, 102, 0.15); }
+    .btn-change-house-type {
+      width: 100%;
+      margin-top: 4px;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px dashed #ffd0b8;
+      background: #fffaf7;
+      cursor: pointer;
+      color: #8a6d5c;
+      font-weight: 600;
+    }
+    .btn-change-house-type:hover { border-color: #ff9f66; color: #c45c2c; }
+    .student-card-flash { animation: card-flash-pulse 0.35s ease-in-out 3; }
+    @keyframes card-flash-pulse {
+      0%, 100% { box-shadow: var(--shadow); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 200, 100, 0.9), 0 0 24px rgba(255, 180, 80, 0.6); }
+    }
+    .house-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    @media (min-width: 520px) { .house-pick-grid { grid-template-columns: repeat(3, 1fr); } }
+    .house-pick-cell {
+      border: 2px solid #f0dcc8;
+      border-radius: 14px;
+      padding: 8px;
+      background: #fffaf7;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .house-pick-cell:hover, .house-pick-cell:focus {
+      border-color: #ff9f66;
+      box-shadow: 0 4px 14px rgba(255, 159, 102, 0.25);
+      outline: none;
+    }
+    .house-pick-cell.is-current { border-color: #ff9f66; background: #fff5ec; }
+    .house-pick-preview {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      background: #eee;
+    }
+    .house-pick-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .house-pick-label { font-size: 13px; font-weight: 700; color: #5c3d2e; word-break: break-all; }
+    .card-head {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      min-height: 1.4em;
+    }
+    .card-head .card-name {
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .card-head .card-score {
+      text-align: right;
+      flex-shrink: 0;
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+    .card.points-selectable { cursor: pointer; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
+    .card.points-selectable.selected {
+      border-color: #ff9f66;
+      background: linear-gradient(165deg, #fff8f0 0%, #ffe4cc 55%, #ffd8b8 100%);
+      box-shadow: 0 0 0 3px rgba(255, 159, 102, 0.35), var(--shadow);
+    }
+    .card-avatar {
+      width: 72px; height: 72px; margin: 0 auto 8px; border-radius: 50%; background: linear-gradient(180deg, #e8f6ff, #fff5ee);
+      display: flex; align-items: center; justify-content: center; font-size: 2.2rem; overflow: hidden; position: relative;
+    }
+    .card-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .house-celebrate-overlay {
+      position: fixed; inset: 0; z-index: 3000;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+      animation: celebrate-fade-in 0.35s ease;
+    }
+    @keyframes celebrate-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .house-celebrate-box {
+      background: linear-gradient(165deg, #fff8f0 0%, #ffe8d0 55%, #ffd4b0 100%);
+      border-radius: 20px; padding: 28px 24px; max-width: 420px; text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); border: 3px solid #ff9f66;
+      animation: celebrate-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes celebrate-pop {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .celebrate-emoji { font-size: 3.5rem; line-height: 1.2; margin-bottom: 8px; }
+    .celebrate-title { margin: 12px 0; color: #5c3d2e; font-size: 1.35rem; }
+    .celebrate-line { color: #5c3d2e; font-size: 15px; margin: 6px 0; }
+    .celebrate-highlight { font-weight: 800; color: var(--accent); margin: 10px 0; font-size: 17px; }
+    .celebrate-hint { color: #8a7d72; font-size: 14px; margin-top: 12px; }
+    .celebrate-btn { margin-top: 20px; }
+    .card-name { font-weight: 700; font-size: 17px; word-break: break-word; }
+    .card-score { color: var(--accent); font-weight: 800; }
+    .card-house {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+      -webkit-user-select: none;
+      line-height: 1.35;
+    }
+    .bottom-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+      background: rgba(255, 252, 248, 0.97); border-top: 2px solid #ffd8c0;
+      padding: 10px 12px calc(10px + var(--safe-bottom)); box-shadow: 0 -6px 24px rgba(0,0,0,0.08);
+      max-height: 45vh; overflow-y: auto;
+    }
+    .reason-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .reason-btn { padding: 10px 12px; border-radius: 12px; border: 2px solid #ffd0b8; background: #fff; cursor: pointer; font-weight: 600; min-height: 44px; }
+    .log-list { max-height: 40vh; overflow-y: auto; font-size: 14px; }
+    .log-item { padding: 10px; border-bottom: 1px solid #f0e8e0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .log-item button { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 700px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1000px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card { position: relative; padding-top: 8px; }
+    .stat-card .card-name,
+    .stat-card .card-score,
+    .stat-card .card-house { text-align: center; }
+    .medal-ribbon {
+      position: absolute; top: 4px; right: 4px; background: linear-gradient(135deg, #ffd700, #ffb300);
+      color: #4a3500; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 3; transform: rotate(6deg);
+    }
+    .medal-ribbon.s2 { background: linear-gradient(135deg, #e8e8e8, #c0c0c0); color: #333; }
+    .medal-ribbon.s3 { background: linear-gradient(135deg, #deb887, #cd7f32); color: #fff; }
+    .reward-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: #fffaf5; border-radius: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+    .reward-icon { font-size: 2rem; width: 52px; text-align: center; }
+    .reward-icon img { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; }
+    .wizard-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+    .hint { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .toolbar-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .empty-state { text-align: center; padding: 40px 16px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div id="activation-overlay" class="overlay">
+    <div class="modal">
+      <h2>欢迎使用班级梦想小屋</h2>
+      <p class="hint">请先输入您获得的激活密钥。验证通过后将进入注册或登录步骤。</p>
+      <div class="field">
+        <label for="act-key">激活密钥</label>
+        <input type="password" id="act-key" autocomplete="off" placeholder="请输入密钥" />
+      </div>
+      <p id="act-msg" class="hint" style="color:#c44;"></p>
+      <div class="btn-row">
+        <button type="button" class="btn" id="act-submit">验证密钥并继续</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="auth-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="auth-heading">账号</h2>
+      <p id="auth-hint" class="hint">密钥已验证。若本机首次使用，请先注册；若本机已有账号或从其他设备换到本机，请登录。</p>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" id="auth-tab-register" role="tab">注册账号</button>
+        <button type="button" class="tab" id="auth-tab-login" role="tab">登录</button>
+      </div>
+      <div id="auth-panel-register" class="tab-panel">
+        <div class="field">
+          <label for="reg-uid">账号</label>
+          <input type="text" id="reg-uid" autocomplete="username" placeholder="例如：teacher01" />
+        </div>
+        <div class="field">
+          <label for="reg-pwd">密码</label>
+          <input type="password" id="reg-pwd" autocomplete="new-password" placeholder="至少 4 位" />
+        </div>
+        <div class="field">
+          <label for="reg-pwd2">确认密码</label>
+          <input type="password" id="reg-pwd2" autocomplete="new-password" placeholder="再次输入密码" />
+        </div>
+        <p id="auth-msg-register" class="hint" style="color:#c44;"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-register-submit">完成注册并进入</button>
+        </div>
+      </div>
+      <div id="auth-panel-login" class="tab-panel hidden">
+        <div class="field">
+          <label for="login-uid">账号</label>
+          <input type="text" id="login-uid" autocomplete="username" placeholder="请输入账号" />
+        </div>
+        <div class="field">
+          <label for="login-pwd">密码</label>
+          <input type="password" id="login-pwd" autocomplete="current-password" placeholder="请输入密码" />
+        </div>
+        <p id="auth-msg-login" class="hint" style="color:#c44;"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-login-submit">登录并进入</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button type="button" class="btn ghost" id="auth-back-key">返回修改密钥</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <aside class="sidebar" id="sidebar">
+      <div id="sidebar-normal">
+        <div class="sidebar-centered">
+          <div class="class-head">
+            <div class="class-avatar" id="class-avatar-display"></div>
+            <div style="flex:1;min-width:0">
+              <label>班级</label>
+              <select class="class-select" id="class-select"></select>
+            </div>
+          </div>
+          <nav class="nav-btns">
+            <button type="button" class="btn" id="nav-points">⭐ 积分操作</button>
+            <button type="button" class="btn secondary" id="nav-stats">🌟 班级之星</button>
+            <button type="button" class="btn" id="nav-rewards">🎁 奖励兑换</button>
+            <button type="button" class="btn ghost" id="nav-settings">⚙️ 设置</button>
+          </nav>
+        </div>
+        <div class="podium" id="podium-wrap">
+          <h3>积分领奖台</h3>
+          <div id="podium-list"></div>
+        </div>
+      </div>
+      <div id="sidebar-points" class="hidden">
+        <h2 style="font-size:1.1rem;">积分日志</h2>
+        <p class="hint">点击学生卡片选中，再点击下方理由加减分。可撤回最近操作。</p>
+        <div class="log-list" id="points-log-list"></div>
+        <button type="button" class="btn ghost" id="exit-points-mode" style="width:100%;margin-top:12px;">退出积分模式</button>
+      </div>
+    </aside>
+    <main class="main">
+      <div class="toolbar-top">
+        <h1 id="main-title" style="font-size:1.35rem;">学生列表</h1>
+        <div class="toolbar-actions" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button type="button" class="btn ghost" id="btn-toggle-house-preview" aria-pressed="false">收起房屋图</button>
+          <button type="button" class="btn ghost" id="btn-house-self-check">图片自检</button>
+          <button type="button" class="btn secondary hidden" id="btn-select-all">全选 / 取消</button>
+        </div>
+      </div>
+      <div id="student-grid" class="student-grid"></div>
+      <div id="reward-panel" class="hidden"></div>
+    </main>
+  </div>
+
+  <div id="bottom-points-bar" class="bottom-bar hidden"></div>
+
+  <div id="modal-host"></div>
+
+  <script>
+(function () {
+  'use strict';
+
+  if (typeof NodeList !== 'undefined' && NodeList.prototype && !NodeList.prototype.forEach) {
+    NodeList.prototype.forEach = Array.prototype.forEach;
+  }
+
+  function makeHouseStages(names) {
+    var arr = [];
+    for (var si = 0; si < 6; si++) {
+      arr.push({
+        minScore: 0,
+        name: names[si],
+        icon: '',
+        image: '',
+        stageId: 's' + (si + 1)
+      });
+    }
+    return arr;
+  }
+
+  /** 目录项：id / 系列 / 类型名 / 展示图标 / 六阶段文案（仅作内部兼容，界面以 Lv 为准） */
+  function houseCat(id, series, name, icon, n1, n2, n3, n4, n5, n6) {
+    return { id: id, series: series, name: name, icon: icon, stages: makeHouseStages([n1, n2, n3, n4, n5, n6]) };
+  }
+
+  /** 35 种房屋类型及各自 6 阶段进阶（硬编码目录） */
+  var HOUSE_TYPES_CATALOG = [
+    houseCat('ht_01', '\u4e1c\u65b9\u7cfb\u5217', '\u4e2d\u5f0f\u5ead\u9662', '\uD83C\uDFEF', '\u7834\u65e7\u67f4\u623f', '\u9752\u7816\u5c0f\u9662', '\u56db\u5408\u96c5\u82d1', '\u82cf\u5f0f\u56ed\u6797', '\u738b\u5e9c\u5927\u9662', '\u7687\u5bb6\u5bab\u82d1'),
+    houseCat('ht_02', '\u4e1c\u65b9\u7cfb\u5217', '\u65e5\u5f0f\u753a\u5c4b', '\uD83D\uDDFC', '\u8305\u8349\u6728\u5c4b', '\u7af9\u7bf1\u5c0f\u5c4b', '\u753a\u5bb6\u8054\u6392', '\u6570\u5bc4\u5c4b\u9020', '\u6b66\u5bb6\u5c4b\u6577', '\u5929\u5b88\u9601'),
+    houseCat('ht_03', '\u4e1c\u65b9\u7cfb\u5217', '\u97e9\u5f0f\u97e9\u5c4b', '\uD83C\uDFF0', '\u571f\u57a3\u8349\u820d', '\u6696\u709d\u5c0f\u5c4b', '\u9a6c\u978d\u5927\u5c4b', '\u4e24\u73ed\u5bb6\u5c4b', '\u4e66\u9662\u522b\u5802', '\u666f\u798f\u5bab\u82d1'),
+    houseCat('ht_04', '\u4e1c\u65b9\u7cfb\u5217', '\u85cf\u5f0f\u7889\u623f', '\uD83D\uDD4C', '\u77f3\u780c\u7a9d\u68DA', '\u571f\u7889\u5c0f\u697c', '\u767d\u5899\u7889\u623f', '\u7ecf\u5802\u9662\u843d', '\u8d35\u65cf\u5e84\u56ed', '\u5e03\u8fbe\u62c9\u5f0f'),
+    houseCat('ht_05', '\u4e1c\u65b9\u7cfb\u5217', '\u6cf0\u5f0f\u9ad8\u811a\u5c4b', '\u26E9\uFE0F', '\u7af9\u6728\u540a\u811a', '\u67da\u6728\u9601\u697c', '\u5c16\u9876\u9ad8\u811a', '\u4f5b\u5bfa\u98ce\u683c', '\u738b\u5bab\u6837\u5f0f', '\u7389\u4f5b\u5bfa\u9601'),
+    houseCat('ht_06', '\u4e1c\u65b9\u7cfb\u5217', '\u95fd\u5357\u571f\u697c', '\uD83C\uDFEE', '\u5706\u5f62\u56f4\u7b3c', '\u5355\u73af\u571f\u697c', '\u53cc\u73af\u571f\u697c', '\u4e09\u73af\u5de8\u697c', '\u65b9\u5f62\u571f\u697c', '\u627f\u542f\u697c\u738b'),
+    houseCat('ht_07', '\u4e1c\u65b9\u7cfb\u5217', '\u5fbd\u6d3e\u5efa\u7b51', '\uD83C\uDF8B', '\u571f\u5899\u8305\u9876', '\u9752\u74e6\u9a6c\u5934', '\u4e09\u95f4\u4e24\u642d', '\u4e94\u51e4\u697c\u9601', '\u7960\u5802\u4e66\u9662', '\u5b8f\u6751\u53e4\u843d'),
+    houseCat('ht_08', '\u4e1c\u65b9\u7cfb\u5217', '\u8499\u53e4\u5305', '\uD83C\uDF42', '\u7834\u65e7\u6c28\u5305', '\u6bdb\u6c28\u5305', '\u767d\u6c28\u5e10', '\u91d1\u9876\u5927\u5e10', '\u6c57\u738b\u5bab\u5e10', '\u53ef\u6c57\u91d1\u6bbf'),
+    houseCat('ht_09', '\u4e1c\u65b9\u7cfb\u5217', '\u671d\u9c9c\u4f20\u7edf\u5bb6\u5c4b', '\uD83C\uDF38', '\u7a3b\u8349\u571f\u5c4b', '\u6728\u677f\u5c0f\u5c4b', '\u5eca\u53f0\u5bb6\u5c4b', '\u820d\u5eca\u658b', '\u522b\u5802\u96c5\u9662', '\u660c\u5fb7\u5bab\u82d1'),
+    houseCat('ht_10', '\u4e1c\u65b9\u7cfb\u5217', '\u8d8a\u5357\u4f20\u7edf\u5c4b', '\uD83D\uDC09', '\u7af9\u68da\u8349\u820d', '\u6728\u67f1\u540a\u697c', '\u6597\u7b20\u74e6\u5c4b', '\u7960\u5802\u6837\u5f0f', '\u6587\u5e99\u98ce\u683c', '\u987a\u5316\u5bab\u5ead'),
+    houseCat('ht_11', '\u897f\u65b9\u7cfb\u5217', '\u6b27\u5f0f\u57ce\u5821', '\uD83C\uDFF0', '\u6728\u8d28\u54e8\u5854', '\u77f3\u7816\u5854\u697c', '\u62a4\u57ce\u5899\u5821', '\u9886\u4e3b\u57ce\u5821', '\u738b\u57ce\u8981\u585e', '\u5929\u9e45\u5821\u5bab'),
+    houseCat('ht_12', '\u897f\u65b9\u7cfb\u5217', '\u54e5\u7279\u6559\u5802', '\u26EA', '\u5c0f\u7948\u7977\u5ba4', '\u77f3\u780c\u5c0f\u5802', '\u5c16\u62f1\u6559\u5802', '\u73ab\u7470\u7a97\u5802', '\u4e3b\u6559\u5ea7\u5802', '\u5df4\u9ece\u5723\u6bcd\u5f0f'),
+    houseCat('ht_13', '\u897f\u65b9\u7cfb\u5217', '\u53e4\u5e0c\u814a\u795e\u6bbf', '\uD83C\uDFDB\uFE0F', '\u77f3\u67f1\u6b8b\u8ff9', '\u5c0f\u578b\u795e\u5e99', '\u56f4\u67f1\u795e\u6bbf', '\u53cc\u67f1\u95e8\u5eca', '\u536b\u57ce\u795e\u6bbf', '\u5e15\u7279\u519c\u5f0f'),
+    houseCat('ht_14', '\u897f\u65b9\u7cfb\u5217', '\u53e4\u7f57\u9a6c\u522b\u5885', '\uD83C\uDFDF\uFE0F', '\u571f\u576f\u519c\u820d', '\u4e2d\u5ead\u4f4f\u5b85', '\u5217\u67f1\u5ead\u9662', '\u6e29\u6cc9\u522b\u5885', '\u5143\u8001\u5e84\u56ed', '\u54c8\u5fb7\u826f\u79bb\u5bab'),
+    houseCat('ht_15', '\u897f\u65b9\u7cfb\u5217', '\u5fb7\u5f0f\u6728\u7b4b\u5c4b', '\uD83C\uDFD8\uFE0F', '\u7b80\u964b\u6728\u67b6', '\u9ed1\u767d\u6728\u7b4b', '\u534a\u6728\u6760\u67b6', '\u5f69\u8272\u6728\u7b4b', '\u5e02\u653f\u5385\u5f0f', '\u7f57\u6ed5\u5821\u666f'),
+    houseCat('ht_16', '\u897f\u65b9\u7cfb\u5217', '\u4fc4\u5f0f\u6728\u5c4b', '\uD83C\uDFAA', '\u5706\u6728\u7a9d\u68DA', '\u539f\u6728\u5c0f\u5c4b', '\u96d5\u82b1\u6728\u5c4b', '\u6d0b\u8471\u9876\u9601', '\u8d35\u65cf\u5e84\u56ed', '\u5723\u74e6\u897f\u91cc\u5f0f'),
+    houseCat('ht_17', '\u897f\u65b9\u7cfb\u5217', '\u82f1\u5f0f\u4e61\u6751\u522b\u5885', '\uD83C\uDFE1', '\u8305\u8349\u519c\u820d', '\u90fd\u91ca\u534a\u6728', '\u4e54\u6cbb\u4e9a\u697c', '\u7ef4\u591a\u5229\u4e9a\u5b85', '\u5e84\u56ed\u5e9c\u90b8', '\u4e18\u5409\u5c14\u5e84\u56ed'),
+    houseCat('ht_18', '\u897f\u65b9\u7cfb\u5217', '\u6cd5\u5f0f\u57ce\u5821', '\uD83C\uDFF0', '\u62a4\u57ce\u5c0f\u697c', '\u65b9\u5f62\u57ce\u5821', '\u6587\u827a\u590d\u5174\u697c', '\u6cd5\u5f0f\u5ead\u56ed', '\u6d1b\u53ef\u53ef\u5bab\u6bbf', '\u51e1\u5c14\u8d5b\u5bab\u5f0f'),
+    houseCat('ht_19', '\u897f\u65b9\u7cfb\u5217', '\u897f\u73ed\u7259\u5ead\u9662', '\uD83C\uDFE0', '\u571f\u576f\u5e73\u623f', '\u767d\u5899\u5c0f\u9662', '\u6469\u5c14\u5ead\u9662', '\u5b89\u8fbe\u5362\u897f\u4e9a', '\u4e3b\u6559\u5bab\u82d1', '\u963f\u5c14\u7f55\u5e03\u62c9'),
+    houseCat('ht_20', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u5370\u7b2c\u5b89\u5e10\u7bf7', '\uD83E\uDEB6', '\u7834\u65e7\u517d\u76ae\u68DA', '\u68af\u76ae\u5e10\u7bf7', '\u5f69\u7ed8\u68af\u76ae', '\u7fbd\u6bdb\u88c5\u9970\u5e10', '\u914b\u957f\u8bae\u4e8b\u68DA', '\u592a\u9633\u821e\u796d\u575b'),
+    houseCat('ht_21', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u745e\u58eb\u5c71\u5c4b', '\uD83C\uDFD4\uFE0F', '\u77f3\u780c\u7a9d\u68DA', '\u6728\u8d28\u5c71\u5c4b', '\u5761\u9876\u6728\u5c4b', '\u9c9c\u82b1\u9633\u53f0\u5c4b', '\u96ea\u5c71\u5ea6\u5047\u5c4b', '\u5c11\u5973\u5cf0\u5ba2\u6808'),
+    houseCat('ht_22', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u5317\u975e\u571f\u5821', '\uD83D\uDC2B', '\u9ecf\u571f\u5751\u7a74', '\u571f\u576f\u57ce\u5821', '\u67cf\u67cf\u5c14\u5821', '\u7eff\u6d32\u9a7f\u7ad9', '\u82cf\u4e39\u738b\u5bab', '\u827e\u672c\u54c8\u675c'),
+    houseCat('ht_23', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u7231\u5c14\u5170\u77f3\u5c4b', '\uD83E\uDEA8', '\u5e72\u77f3\u5792\u7a9d', '\u8702\u5de2\u5c0f\u5c4b', '\u5706\u5f62\u77f3\u5c4b', '\u51ef\u5c14\u7279\u77f3\u5821', '\u4fee\u9053\u9662\u77f3\u697c', '\u5de8\u4eba\u582f\u5c4b'),
+    houseCat('ht_24', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u56e0\u7ebd\u7279\u51b0\u5c4b', '\uD83E\uDDCA', '\u96ea\u7816\u5751\u7a74', '\u5706\u9876\u51b0\u5c4b', '\u96a7\u9053\u51b0\u5c4b', '\u9cb8\u9aa8\u5927\u5c4b', '\u957f\u8001\u8bae\u4e8b\u5385', '\u5317\u6781\u5149\u6bbf'),
+    houseCat('ht_25', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u4e1c\u5357\u4e9a\u7af9\u697c', '\uD83C\uDF8B', '\u7af9\u68da\u5bee\u820d', '\u540a\u811a\u7af9\u697c', '\u96d5\u82b1\u7af9\u697c', '\u9f99\u810a\u7af9\u5be8', '\u50a3\u738b\u7af9\u5bab', '\u91d1\u7af9\u5927\u6bbf'),
+    houseCat('ht_26', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u5a01\u5c3c\u65af\u6c34\u5c4b', '\uD83E\uDEAD', '\u6728\u6869\u8349\u68DA', '\u77f3\u57fa\u6c34\u5c4b', '\u62f1\u5eca\u6c34\u5c45', '\u8fd0\u6cb3\u5e9c\u90b8', '\u603b\u7763\u5e9c\u5f0f', '\u53f9\u606f\u6865\u5bab'),
+    houseCat('ht_27', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u571f\u8033\u5176\u6d1e\u7a74\u5c4b', '\uD83E\uDEA8', '\u5ca9\u6d1e\u7a9d\u68DA', '\u51ff\u77f3\u7a9f\u5c4b', '\u70df\u56f1\u77f3\u5c4b', '\u6d1e\u7a74\u5ead\u9662', '\u82cf\u4e39\u5ca9\u5bab', '\u5361\u5e15\u591a\u5947\u4e9a'),
+    houseCat('ht_28', '\u7279\u8272\u6c11\u5c45\u7cfb\u5217', '\u6ce2\u897f\u7c73\u4e9a\u6728\u5c4b', '\uD83D\uDD25', '\u571f\u576f\u5c0f\u5c4b', '\u5f69\u7ed8\u6728\u5c4b', '\u624b\u5de5\u827a\u574a', '\u81ea\u7531\u516c\u793e', '\u827a\u672f\u5bb6\u5e84\u56ed', '\u5e03\u62c9\u683c\u57ce\u5821'),
+    houseCat('ht_29', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u6811\u5c4b', '\uD83C\uDF33', '\u6811\u6749\u5e73\u53f0', '\u6728\u677f\u6811\u5c4b', '\u53cc\u5c42\u6811\u5c4b', '\u6811\u6865\u6751\u843d', '\u7cbe\u7075\u6811\u5bab', '\u4e16\u754c\u6811\u6bbf'),
+    houseCat('ht_30', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u970d\u6bd4\u7279\u6d1e\u5c4b', '\uD83C\uDF44', '\u571f\u4e18\u6d1e\u7a74', '\u5706\u5f62\u6d1e\u95e8', '\u5730\u9053\u6d1e\u5c4b', '\u7eff\u4e18\u6751\u820d', '\u888b\u5e95\u6d1e\u5e9c', '\u590f\u5c14\u5e84\u56ed'),
+    houseCat('ht_31', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u9b54\u6cd5\u5854\u697c', '\uD83D\uDD2E', '\u659c\u6b6a\u5c0f\u5854', '\u7b26\u6587\u77f3\u5854', '\u6c34\u6676\u89c2\u661f\u53f0', '\u6cd5\u5e08\u5854\u697c', '\u5965\u672f\u9ad8\u5854', '\u8fbe\u62c9\u7136\u4e4b\u5dc5'),
+    houseCat('ht_32', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u6d77\u5e95\u73ca\u7451\u5bab', '\uD83D\uDC1A', '\u8d1d\u58f3\u5c0f\u7a9d', '\u73ca\u7451\u5c0f\u5c4b', '\u73cd\u73e0\u95e8\u5ead', '\u6d77\u85fb\u82b1\u56ed', '\u4eba\u9c7c\u5bab\u6bbf', '\u4e9a\u7279\u5170\u8482\u65af'),
+    houseCat('ht_33', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u5929\u7a7a\u6d6e\u5c9b', '\u2601\uFE0F', '\u6d6e\u7a7a\u5ca9\u77f3', '\u4e91\u6735\u5e73\u53f0', '\u98ce\u8f66\u6d6e\u5c9b', '\u4e91\u4e2d\u82b1\u56ed', '\u5929\u4f7f\u4e4b\u57ce', '\u7a7a\u4e2d\u82b1\u56ed'),
+    houseCat('ht_34', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u672a\u6765\u7bf1\u9876', '\uD83E\uDE90', '\u91d1\u5c5e\u8231\u4f53', '\u73bb\u7483\u7bf1\u9876', '\u751f\u6001\u5706\u9876', '\u592a\u7a7a\u6b96\u6c11\u5730', '\u661f\u9645\u67a2\u7ebd', '\u6234\u68ee\u7403\u793e\u533a'),
+    houseCat('ht_35', '\u5947\u5e7b\u521b\u610f\u7cfb\u5217', '\u84b8\u6c7d\u98de\u8247\u5c4b', '\uD83C\uDF88', '\u7b80\u964b\u6c14\u7403', '\u87ba\u65cb\u6868\u5c4b', '\u9f7f\u8f6e\u98de\u5c4b', '\u84b8\u6c7d\u57ce\u5821', '\u7a7a\u4e2d\u822a\u6bcd', '\u673a\u68b0\u57ce')
+  ];
+
+  var DEFAULT_HOUSE_TYPE_ID = HOUSE_TYPES_CATALOG[0].id;
+
+  /**
+   * 图片 CDN 根地址（留空 = 相对 index.html 的 houses/ 目录）。
+   * 结构：houses/{HOUSE_TYPE_FOLDERS 中对应文件夹名}/1.webp … 6.webp
+   * 填入示例：https://cdn.jsdelivr.net/gh/用户名/仓库@v1.0.0
+   */
+  var CDN_BASE_URL = 'https://cdn.jsdelivr.net/gh/PAOdandan/picx-images-hosting@master';
+
+  /** 与 HOUSE_TYPES_CATALOG 顺序一一对应，每类子文件夹内为 1.webp…6.webp */
+  var HOUSE_TYPE_FOLDERS = [
+    'chinese_courtyard', 'japanese_machiya', 'korean_hanok', 'tibetan_stone', 'thai_stilt', 'fujian_tulou',
+    'hui_style', 'mongolian_yurt', 'korean_traditional', 'vietnamese_house', 'european_castle', 'gothic_church',
+    'greek_temple', 'roman_villa', 'german_fachwerk', 'russian_wood', 'english_cottage', 'french_chateau',
+    'spanish_courtyard', 'native_tipis', 'swiss_chalet', 'north_african_kasbah', 'irish_stone', 'inuit_ice',
+    'sea_bamboo', 'venice_water', 'turkish_cave', 'brazilian_wood', 'treehouse', 'hobbit_hole', 'magic_tower',
+    'coral_palace', 'sky_island', 'future_dome', 'steampunk_airship'
+  ];
+
+  var HOUSE_IMAGE_EXT = '.webp';
+
+  /** 兼容导出：6 阶段房屋的默认门槛分数（旧代码/外部脚本可能会读取该常量） */
+  var HOUSE_STAGE_MIN_SCORES = [0, 50, 100, 200, 300, 450];
+
+  function houseCatalogIndex(typeId) {
+    for (var i = 0; i < HOUSE_TYPES_CATALOG.length; i++) {
+      if (HOUSE_TYPES_CATALOG[i].id === typeId) return i;
+    }
+    return 0;
+  }
+
+  function getHouseFolder(typeId) {
+    var ix = houseCatalogIndex(typeId);
+    return HOUSE_TYPE_FOLDERS[ix] || 'chinese_courtyard';
+  }
+
+  /** @param {number} num 1～6 */
+  function getHouseImageUrl(typeId, num) {
+    var folder = getHouseFolder(typeId);
+    var ext = HOUSE_IMAGE_EXT || '.png';
+    if (ext.charAt(0) !== '.') ext = '.' + ext;
+    var rel = 'houses/' + folder + '/' + num + ext;
+    var root = String(CDN_BASE_URL || '').trim().replace(/\/?$/, '');
+    if (!root) return rel;
+    return root + '/' + rel;
+  }
+
+  function replaceImageExt(url, nextExt) {
+    var ext = String(nextExt || '.png');
+    if (ext.charAt(0) !== '.') ext = '.' + ext;
+    return String(url || '').replace(/\.[a-zA-Z0-9]+(?=([?#].*)?$)/, ext);
+  }
+
+  function checkImageLoad(url, timeoutMs) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var img = new Image();
+      var timer = window.setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve({ ok: false, reason: 'timeout', url: url });
+      }, timeoutMs || 10000);
+
+      img.onload = function () {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        resolve({ ok: true, reason: 'ok', url: url });
+      };
+      img.onerror = function () {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timer);
+        resolve({ ok: false, reason: 'error', url: url });
+      };
+      img.src = url;
+    });
+  }
+
+  async function runHouseImageSelfCheck() {
+    var total = 0;
+    var okCount = 0;
+    var failItems = [];
+    var started = Date.now();
+
+    console.group('[House Image Self Check] 开始');
+    console.log('CDN_BASE_URL =', CDN_BASE_URL || '(本地相对路径)');
+    console.log('HOUSE_IMAGE_EXT =', HOUSE_IMAGE_EXT || '(默认 .png)');
+
+    for (var i = 0; i < HOUSE_TYPES_CATALOG.length; i++) {
+      var type = HOUSE_TYPES_CATALOG[i];
+      var folder = getHouseFolder(type.id);
+      for (var lv = 1; lv <= 6; lv++) {
+        total++;
+        var url = getHouseImageUrl(type.id, lv);
+        var res = await checkImageLoad(url, 12000);
+        if (res.ok) {
+          okCount++;
+        } else {
+          failItems.push({
+            typeId: type.id,
+            houseName: type.typeName || type.name || type.id,
+            folder: folder,
+            level: lv,
+            url: url,
+            reason: res.reason
+          });
+        }
+      }
+    }
+
+    var failCount = failItems.length;
+    var ms = Date.now() - started;
+    console.log('检查完成：', okCount + '/' + total, '成功；', failCount, '失败；耗时', ms + 'ms');
+
+    if (failCount) {
+      console.group('[House Image Self Check] 失败明细');
+      for (var fi = 0; fi < failItems.length; fi++) {
+        var f = failItems[fi];
+        console.warn(
+          '[' + f.typeId + ' | ' + f.folder + ' | Lv.' + f.level + '] ' +
+          f.houseName + ' -> ' + f.url + ' (' + f.reason + ')'
+        );
+      }
+      console.groupEnd();
+    } else {
+      console.log('[House Image Self Check] 全部图片可访问');
+    }
+
+    console.groupEnd();
+    return {
+      total: total,
+      ok: okCount,
+      failed: failCount,
+      failedItems: failItems,
+      elapsedMs: ms,
+      cdnBaseUrl: CDN_BASE_URL,
+      ext: HOUSE_IMAGE_EXT
+    };
+  }
+
+  var DEFAULT_LEVEL_THRESHOLDS = { 2: 50, 3: 100, 4: 200, 5: 300, 6: 450, 7: 600, 8: 800, 9: 1000, 10: 1250, 11: 1500 };
+
+  /** 仅保留跨平台稳定显示的特效（不依赖 emoji 字形） */
+  var FX_KEYS = ['rainbow', 'crystal', 'rain', 'stardust'];
+
+  function randomEffectAssignments() {
+    function pick() {
+      return FX_KEYS[Math.floor(Math.random() * FX_KEYS.length)];
+    }
+    return { 4: pick(), 6: pick(), 8: pick(), 10: pick() };
+  }
+
+  function getLevelThresholds() {
+    var g = app.global;
+    var o = g.levelThresholds || {};
+    var out = {};
+    for (var lv = 2; lv <= 11; lv++) {
+      var v = parseInt(o[lv], 10);
+      if (isNaN(v) || v < 0) v = DEFAULT_LEVEL_THRESHOLDS[lv];
+      out[lv] = v;
+    }
+    return out;
+  }
+
+  function mergeDefaultLevelThresholds(obj) {
+    if (!obj) obj = {};
+    for (var lv = 2; lv <= 11; lv++) {
+      if (obj[lv] == null || obj[lv] === '') obj[lv] = DEFAULT_LEVEL_THRESHOLDS[lv];
+    }
+    return obj;
+  }
+
+  function getLevelFromProgress(progress, cfg) {
+    var p = Math.max(0, progress || 0);
+    var c = cfg || DEFAULT_LEVEL_THRESHOLDS;
+    if (p >= (c[11] != null ? c[11] : DEFAULT_LEVEL_THRESHOLDS[11])) return 11;
+    if (p >= (c[10] != null ? c[10] : DEFAULT_LEVEL_THRESHOLDS[10])) return 10;
+    if (p >= (c[9] != null ? c[9] : DEFAULT_LEVEL_THRESHOLDS[9])) return 9;
+    if (p >= (c[8] != null ? c[8] : DEFAULT_LEVEL_THRESHOLDS[8])) return 8;
+    if (p >= (c[7] != null ? c[7] : DEFAULT_LEVEL_THRESHOLDS[7])) return 7;
+    if (p >= (c[6] != null ? c[6] : DEFAULT_LEVEL_THRESHOLDS[6])) return 6;
+    if (p >= (c[5] != null ? c[5] : DEFAULT_LEVEL_THRESHOLDS[5])) return 5;
+    if (p >= (c[4] != null ? c[4] : DEFAULT_LEVEL_THRESHOLDS[4])) return 4;
+    if (p >= (c[3] != null ? c[3] : DEFAULT_LEVEL_THRESHOLDS[3])) return 3;
+    if (p >= (c[2] != null ? c[2] : DEFAULT_LEVEL_THRESHOLDS[2])) return 2;
+    return 1;
+  }
+
+  function getDisplayImageLevel(lv) {
+    if (lv <= 2) return 1;
+    if (lv <= 4) return 2;
+    if (lv <= 6) return 3;
+    if (lv <= 8) return 4;
+    if (lv <= 10) return 5;
+    return 6;
+  }
+
+  function houseProgressScore(student) {
+    var sc = student.score || 0;
+    var base = student.houseBaselineScore || 0;
+    return Math.max(0, sc - base);
+  }
+
+  function getStudentLevel(student, cls) {
+    return getLevelFromProgress(houseProgressScore(student), getLevelThresholds());
+  }
+
+  function levelNeedsDust(lv) { return lv === 1; }
+  function levelNeedsEffect(lv) { return lv === 4 || lv === 6 || lv === 8 || lv === 10; }
+  function getEffectClassForLevel(student, lv) {
+    if (!levelNeedsEffect(lv) || !(app.global.houseEffectsEnabled !== false)) return '';
+    var k = student.effectAssignments && student.effectAssignments[lv];
+    if (!k || FX_KEYS.indexOf(k) === -1) return '';
+    return 'fx-' + k;
+  }
+
+  function levelTooltipText(lv, cfg) {
+    var c = cfg || getLevelThresholds();
+    if (lv <= 1) return 'Lv.1：0～' + (c[2] - 1) + ' 分（本档房屋进度）';
+    if (lv >= 11) return 'Lv.11：≥' + c[11] + ' 分';
+    var lo = c[lv];
+    var hi = lv < 11 ? (c[lv + 1] - 1) : '';
+    return 'Lv.' + lv + '：' + lo + '～' + hi + ' 分（房屋进度）';
+  }
+
+  function ensureStudentHouseFields(student) {
+    if (!student) return;
+    if (student.houseBaselineScore == null || student.houseBaselineScore === '') student.houseBaselineScore = 0;
+    if (!student.effectAssignments || typeof student.effectAssignments !== 'object') {
+      student.effectAssignments = randomEffectAssignments();
+    } else {
+      var _needFx = [4, 6, 8, 10];
+      for (var _fi = 0; _fi < _needFx.length; _fi++) {
+        var _k = _needFx[_fi];
+        if (!student.effectAssignments[_k]) student.effectAssignments[_k] = FX_KEYS[Math.floor(Math.random() * FX_KEYS.length)];
+      }
+    }
+    if (student.houseCustomName == null) student.houseCustomName = '';
+  }
+
+  function catalogEntryToRuntimeTheme(entry) {
+    return {
+      id: entry.id,
+      typeName: entry.name,
+      series: entry.series,
+      icon: entry.icon,
+      stages: entry.stages.map(function (s, idx) {
+        var stId = s.stageId || ('s' + (idx + 1));
+        return {
+          minScore: s.minScore,
+          name: s.name,
+          icon: entry.icon,
+          image: '',
+          stageId: stId
+        };
+      })
+    };
+  }
+
+  function themesFromCatalog() {
+    var out = [];
+    for (var ti = 0; ti < HOUSE_TYPES_CATALOG.length; ti++) {
+      out.push(catalogEntryToRuntimeTheme(HOUSE_TYPES_CATALOG[ti]));
+    }
+    return out;
+  }
+
+  /** 兼容：由某一运行主题生成扁平 houseTypes 数组 */
+  function houseTypesFromTheme(theme) {
+    if (!theme || !theme.stages) return [];
+    return theme.stages.map(function (s) {
+      return { minScore: s.minScore, name: s.name, icon: s.icon, image: s.image || '', stageId: s.stageId || '' };
+    });
+  }
+
+  var STORAGE_KEY = 'dreamHouse_teacher_v1';
+  var LICENSE_KEY = 'dreamHouse_license_v1';
+  var DEVICE_KEY = 'dreamHouse_deviceId';
+  var AUTH_KEY = 'dreamHouse_auth_v1';
+  /**
+   * file:/// 单文件商用：浏览器对「多分键 localStorage」偶发只落一部分。
+   * 用单键 JSON 快照作为权威备份；启动时先恢复快照到各分键，保存时再同步快照。
+   */
+  var FILE_BUNDLE_KEY = 'dreamHouse_fileBundle_v1';
+
+  var ADMIN_KEY = 'ADMIN123';
+
+  /** 售卖时在此填入已发行密钥；留空则任意非空密钥均可尝试绑定（便于演示） */
+  var LICENSE_KEYS = [];
+
+  function persistFileBundleSnapshot() {
+    try {
+      var tr = localStorage.getItem(STORAGE_KEY);
+      var ar = localStorage.getItem(AUTH_KEY);
+      var lr = localStorage.getItem(LICENSE_KEY);
+      var dev = localStorage.getItem(DEVICE_KEY) || '';
+      var teacher = null;
+      var auth = null;
+      var license = null;
+      try {
+        if (tr) teacher = JSON.parse(tr);
+      } catch (e1) {}
+      try {
+        if (ar) auth = JSON.parse(ar);
+      } catch (e2) {}
+      try {
+        if (lr) license = JSON.parse(lr);
+      } catch (e3) {}
+      var b = {
+        v: 1,
+        t: Date.now(),
+        teacher: teacher,
+        auth: auth,
+        license: license,
+        deviceId: dev
+      };
+      localStorage.setItem(FILE_BUNDLE_KEY, JSON.stringify(b));
+    } catch (e) {}
+  }
+
+  function hydrateLegacyKeysFromFileBundle() {
+    try {
+      var raw = localStorage.getItem(FILE_BUNDLE_KEY);
+      if (raw) {
+        var b = JSON.parse(raw);
+        if (b && b.v === 1) {
+          // 仅在目标键缺失时回灌，避免被旧快照覆盖新写入状态
+          if (b.teacher != null && !localStorage.getItem(STORAGE_KEY)) {
+            localStorage.setItem(STORAGE_KEY, typeof b.teacher === 'string' ? b.teacher : JSON.stringify(b.teacher));
+          }
+          if (b.auth != null && !localStorage.getItem(AUTH_KEY)) {
+            localStorage.setItem(AUTH_KEY, typeof b.auth === 'string' ? b.auth : JSON.stringify(b.auth));
+          }
+          if (b.license != null && !localStorage.getItem(LICENSE_KEY)) {
+            localStorage.setItem(LICENSE_KEY, typeof b.license === 'string' ? b.license : JSON.stringify(b.license));
+          }
+          if (b.deviceId && !localStorage.getItem(DEVICE_KEY)) localStorage.setItem(DEVICE_KEY, b.deviceId);
+          // 启动后立刻把当前分键重新快照，避免旧 bundle 长期“回滚”新状态
+          persistFileBundleSnapshot();
+          return;
+        }
+      }
+      persistFileBundleSnapshot();
+    } catch (e) {}
+  }
+
+  hydrateLegacyKeysFromFileBundle();
+
+  var CLASS_EMOJIS = ['\uD83D\uDC3B', '\uD83D\uDC3C', '\uD83D\uDC27', '\uD83E\uDD8A', '\uD83D\uDC31', '\uD83D\uDC36', '\uD83D\uDC30', '\uD83D\uDC39'];
+  var STUDENT_EMOJIS = ['\uD83D\uDC66', '\uD83D\uDC67', '\uD83E\uDDD1', '\uD83E\uDDD1\u200D\uD83C\uDF93', '\uD83E\uDDB8', '\uD83E\uDDB9', '\uD83D\uDC7C', '\uD83D\uDE0A'];
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function uid() {
+    return 'id_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  function getDeviceFingerprint() {
+    var existing = localStorage.getItem(DEVICE_KEY);
+    if (existing) return existing;
+    try {
+      var lic = loadLicenseState();
+      if (lic.stableDeviceId && typeof lic.stableDeviceId === 'string') {
+        localStorage.setItem(DEVICE_KEY, lic.stableDeviceId);
+        persistFileBundleSnapshot();
+        return lic.stableDeviceId;
+      }
+    } catch (e) {}
+    /** 与设备/窗口相关，不用 Math.random，避免仅因「指纹变了」导致激活/待登录状态对不上 */
+    var raw = navigator.userAgent + '|' + screen.width + 'x' + screen.height + '|' + (new Date().getTimezoneOffset());
+    var fp = 'fp_' + simpleHash(raw);
+    try {
+      localStorage.setItem(DEVICE_KEY, fp);
+    } catch (e2) {}
+    try {
+      var st = loadLicenseState();
+      st.stableDeviceId = fp;
+      saveLicenseState(st);
+    } catch (e3) {
+      persistFileBundleSnapshot();
+    }
+    return fp;
+  }
+
+  function simpleHash(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i++) {
+      h = ((h << 5) - h) + str.charCodeAt(i);
+      h |= 0;
+    }
+    return ('0000000' + (h >>> 0).toString(16)).slice(-8);
+  }
+
+  function normalizeKey(k) {
+    return String(k || '').trim();
+  }
+
+  function loadLicenseState() {
+    try {
+      return JSON.parse(localStorage.getItem(LICENSE_KEY) || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveLicenseState(obj) {
+    try {
+      localStorage.setItem(LICENSE_KEY, JSON.stringify(obj));
+    } catch (e) {}
+    persistFileBundleSnapshot();
+  }
+
+  /** 读取密钥绑定表：同密钥最多 3 个不同设备指纹（仅存本机 localStorage，售卖给多机需各端各自激活累加逻辑在单机内生效） */
+  function isKeyAllowed(key) {
+    var norm = normalizeKey(key);
+    if (!norm) return { ok: false, msg: '请输入密钥' };
+    if (norm === ADMIN_KEY) return { ok: true, admin: true };
+
+    if (LICENSE_KEYS.length && LICENSE_KEYS.indexOf(norm) === -1) {
+      return { ok: false, msg: '无效的密钥' };
+    }
+
+    var state = loadLicenseState();
+    state.keys = state.keys || {};
+    var fp = getDeviceFingerprint();
+    var entry = state.keys[norm] || { devices: [] };
+    var devices = entry.devices || [];
+    if (devices.indexOf(fp) !== -1) return { ok: true };
+    if (devices.length >= 3) return { ok: false, msg: '密钥已达绑定上限' };
+    devices.push(fp);
+    entry.devices = devices;
+    state.keys[norm] = entry;
+    saveLicenseState(state);
+    return { ok: true };
+  }
+
+  function isDeviceActivated() {
+    var state = loadLicenseState();
+    var fp = getDeviceFingerprint();
+    var devMap = state.deviceActivations || {};
+    // 新结构：deviceActivations[fp]
+    if (devMap[fp]) return true;
+    // 兼容旧结构：activatedFp
+    if (state.activatedFp && state.activatedFp === fp) return true;
+    return false;
+  }
+
+  function setActivated(key, uid) {
+    var state = loadLicenseState();
+    var fp = getDeviceFingerprint();
+    state.deviceActivations = state.deviceActivations || {};
+    state.deviceActivations[fp] = {
+      uid: normalizeUid(uid),
+      key: normalizeKey(key),
+      at: Date.now()
+    };
+    saveLicenseState(state);
+  }
+
+  /** 密钥已通过 isKeyAllowed，等待注册/登录完成后再写入 deviceActivations */
+  function setPendingAuth(key) {
+    var state = loadLicenseState();
+    state.pendingAuth = {
+      fp: getDeviceFingerprint(),
+      key: normalizeKey(key),
+      at: Date.now()
+    };
+    saveLicenseState(state);
+  }
+
+  function clearPendingAuth() {
+    var state = loadLicenseState();
+    delete state.pendingAuth;
+    saveLicenseState(state);
+  }
+
+  function hasPendingAuth() {
+    var state = loadLicenseState();
+    var p = state.pendingAuth;
+    if (!p || !p.key) return false;
+    var fp = getDeviceFingerprint();
+    if (p.fp === fp) return true;
+    delete state.pendingAuth;
+    saveLicenseState(state);
+    return false;
+  }
+
+  function getPendingAuthKey() {
+    var state = loadLicenseState();
+    if (!state.pendingAuth) return '';
+    return normalizeKey(state.pendingAuth.key);
+  }
+
+  function normalizeUid(uidText) {
+    return String(uidText || '').trim().toLowerCase();
+  }
+
+  function simplePwdHash(pwd, salt) {
+    return simpleHash(String(salt || '') + '|' + String(pwd || ''));
+  }
+
+  function embedAuthIntoApp(authObj) {
+    if (typeof app === 'undefined' || !app) return;
+    authObj = authObj || {};
+    app._dreamHouseAuth = {
+      users: authObj.users || {},
+      currentUid: authObj.currentUid,
+      rememberLogin: authObj.rememberLogin !== false,
+      activationDone: authObj.activationDone !== false,
+      currentDeviceFp: authObj.currentDeviceFp
+    };
+  }
+
+  function loadAuthState() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.users && parsed.currentUid) {
+          return parsed;
+        }
+      }
+    } catch (e) {}
+    try {
+      if (typeof app !== 'undefined' && app && app._dreamHouseAuth && app._dreamHouseAuth.users && app._dreamHouseAuth.currentUid) {
+        var emb = app._dreamHouseAuth;
+        var full = {
+          users: emb.users || {},
+          currentUid: emb.currentUid,
+          rememberLogin: emb.rememberLogin !== false,
+          activationDone: emb.activationDone !== false,
+          currentDeviceFp: emb.currentDeviceFp
+        };
+        try {
+          localStorage.setItem(AUTH_KEY, JSON.stringify(full));
+        } catch (e3) {}
+        return full;
+      }
+    } catch (e2) {}
+    return {};
+  }
+
+  function saveAuthState(obj) {
+    obj = obj || {};
+    try {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(obj));
+    } catch (e) {}
+    try {
+      embedAuthIntoApp(obj);
+      if (typeof app !== 'undefined' && app) {
+        saveAppState();
+      }
+    } catch (e2) {}
+  }
+
+  function hasLocalUsers() {
+    var auth = loadAuthState();
+    var users = auth.users || {};
+    if (Object.keys(users).length > 0) return true;
+
+    // 宽松回退：即使 currentUid 丢失，也尝试从 AUTH_KEY 原始数据读取 users
+    try {
+      var rawAuth = localStorage.getItem(AUTH_KEY);
+      if (rawAuth) {
+        var parsedAuth = JSON.parse(rawAuth);
+        if (parsedAuth && parsedAuth.users && Object.keys(parsedAuth.users).length > 0) return true;
+      }
+    } catch (e1) {}
+
+    // 再回退：从 file:// 单键快照读取 auth.users
+    try {
+      var rawBundle = localStorage.getItem(FILE_BUNDLE_KEY);
+      if (rawBundle) {
+        var b = JSON.parse(rawBundle);
+        if (b && b.auth && b.auth.users && Object.keys(b.auth.users).length > 0) return true;
+      }
+    } catch (e2) {}
+
+    return false;
+  }
+
+  function registerNewUser(uidText, pwdText, pwd2Text) {
+    var uid = normalizeUid(uidText);
+    var pwd = String(pwdText || '');
+    var pwd2 = String(pwd2Text || '');
+    if (!uid) return { ok: false, msg: '请输入账号' };
+    if (uid.length < 3) return { ok: false, msg: '账号至少 3 位' };
+    if (!pwd) return { ok: false, msg: '请输入密码' };
+    if (pwd.length < 4) return { ok: false, msg: '密码至少 4 位' };
+    if (pwd !== pwd2) return { ok: false, msg: '两次输入的密码不一致' };
+
+    var auth = loadAuthState();
+    auth.users = auth.users || {};
+    var fp = getDeviceFingerprint();
+    if (auth.users[uid]) {
+      return { ok: false, msg: '该账号已在本机注册，请切换到「登录」' };
+    }
+
+    auth.users[uid] = {
+      uid: uid,
+      pwdHash: simplePwdHash(pwd, uid),
+      createdAt: Date.now(),
+      lastLoginAt: Date.now(),
+      lastDeviceFp: fp
+    };
+    auth.currentUid = uid;
+    auth.currentDeviceFp = fp;
+    auth.rememberLogin = true;
+    auth.activationDone = true;
+    saveAuthState(auth);
+    return { ok: true, uid: uid };
+  }
+
+  function loginExistingUser(uidText, pwdText) {
+    var uid = normalizeUid(uidText);
+    var pwd = String(pwdText || '');
+    if (!uid) return { ok: false, msg: '请输入账号' };
+    if (!pwd) return { ok: false, msg: '请输入密码' };
+
+    var auth = loadAuthState();
+    auth.users = auth.users || {};
+    var fp = getDeviceFingerprint();
+    var user = auth.users[uid];
+    if (!user) {
+      return { ok: false, msg: '本机尚无该账号。新设备请先使用「注册」并填写与其他设备相同的账号密码。' };
+    }
+    if (user.pwdHash !== simplePwdHash(pwd, uid)) {
+      return { ok: false, msg: '账号或密码错误' };
+    }
+
+    user.lastLoginAt = Date.now();
+    user.lastDeviceFp = fp;
+    auth.users[uid] = user;
+    auth.currentUid = uid;
+    auth.currentDeviceFp = fp;
+    auth.rememberLogin = true;
+    auth.activationDone = true;
+    saveAuthState(auth);
+    return { ok: true, uid: uid };
+  }
+
+  function isRememberedLogin() {
+    var auth = loadAuthState();
+    var fp = getDeviceFingerprint();
+    if (!auth || !auth.currentUid) return false;
+    if (auth.rememberLogin === false) return false;
+    if (!auth.users || !auth.users[auth.currentUid]) return false;
+    if (auth.activationDone === false) return false;
+    // 优先按设备匹配；若设备指纹因浏览器策略变化导致重置，仍允许已记住账号自动登录
+    if (!auth.currentDeviceFp) return true;
+    return auth.currentDeviceFp === fp || !!auth.currentUid;
+  }
+
+  function defaultAppState() {
+    return {
+      currentClassId: null,
+      classes: [],
+      global: {
+        pointReasons: [
+          { id: uid(), label: '作业优秀', value: 5 },
+          { id: uid(), label: '迟到', value: -2 },
+          { id: uid(), label: '积极发言', value: 3 },
+          { id: uid(), label: '违纪', value: -5 }
+        ],
+        rewards: defaultRewards(),
+        houseThemes: JSON.parse(JSON.stringify(themesFromCatalog())),
+        iconLibrary: [],
+        hideStudentHousePreview: false,
+        levelThresholds: JSON.parse(JSON.stringify(DEFAULT_LEVEL_THRESHOLDS)),
+        animUpgradeEnabled: true,
+        houseEffectsEnabled: true
+      }
+    };
+  }
+
+  function defaultRewards() {
+    return [
+      { id: uid(), name: '铅笔', cost: 50, icon: '\u270F\uFE0F', image: '' },
+      { id: uid(), name: '橡皮', cost: 30, icon: '\uD83D\uDDDD\uFE0F', image: '' },
+      { id: uid(), name: '免作业卡', cost: 200, icon: '\uD83D\uDCDD', image: '' },
+      { id: uid(), name: '小零食', cost: 100, icon: '\uD83C\uDF6C', image: '' },
+      { id: uid(), name: '表扬信', cost: 20, icon: '\uD83D\uDC8C', image: '' }
+    ];
+  }
+
+  function loadAppState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultAppState();
+      var o = JSON.parse(raw);
+      if (!o.classes) o.classes = [];
+      if (!o.global) o.global = defaultAppState().global;
+      if (!o.global.pointReasons) o.global.pointReasons = defaultAppState().global.pointReasons;
+      if (!o.global.rewards) o.global.rewards = defaultRewards();
+      o.global.houseThemes = JSON.parse(JSON.stringify(themesFromCatalog()));
+      if (!o.global.iconLibrary) o.global.iconLibrary = [];
+      if (typeof o.global.hideStudentHousePreview !== 'boolean') o.global.hideStudentHousePreview = false;
+      if (!o.global.levelThresholds || typeof o.global.levelThresholds !== 'object') o.global.levelThresholds = {};
+      mergeDefaultLevelThresholds(o.global.levelThresholds);
+      if (typeof o.global.animUpgradeEnabled !== 'boolean') o.global.animUpgradeEnabled = true;
+      if (typeof o.global.houseEffectsEnabled !== 'boolean') o.global.houseEffectsEnabled = true;
+      (o.classes || []).forEach(function (c) {
+        if (!c.defaultHouseTypeId) c.defaultHouseTypeId = DEFAULT_HOUSE_TYPE_ID;
+        (c.students || []).forEach(function (st) {
+          if (!st.houseTypeId) st.houseTypeId = c.defaultHouseTypeId || DEFAULT_HOUSE_TYPE_ID;
+          if (st.acquiredHouseCount == null || st.acquiredHouseCount === '') st.acquiredHouseCount = 0;
+          if (st.masteredHouseTypeIds && st.masteredHouseTypeIds.length) {
+            st.acquiredHouseCount = (parseInt(st.acquiredHouseCount, 10) || 0) + st.masteredHouseTypeIds.length;
+          }
+          delete st.masteredHouseTypeIds;
+          ensureStudentHouseFields(st);
+        });
+      });
+      return o;
+    } catch (e) {
+      return defaultAppState();
+    }
+  }
+
+  function saveAppState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(app));
+    } catch (e) {}
+    persistFileBundleSnapshot();
+  }
+
+  var app = loadAppState();
+  /** 若独立 AUTH 键丢失，从主存档内的嵌入副本恢复（缓解 file:// 或浏览器对单键存储的限制） */
+  loadAuthState();
+
+  var uiMode = 'main';
+  var pointsMode = false;
+  var selectedStudentIds = {};
+  /** 单次加分批次内触发的满阶结算庆祝（在 refresh 后依次展示） */
+  var pendingCelebrations = [];
+  /** 升级动画与弹窗队列 */
+  var pendingUpgradeEvents = [];
+  var weekContext = getWeekContext();
+
+  function getWeekContext() {
+    var now = new Date();
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var day = d.getDay();
+    var diff = (day === 0 ? -6 : 1) - day;
+    var monday = new Date(d);
+    monday.setDate(d.getDate() + diff);
+    monday.setHours(0, 0, 0, 0);
+    return { weekStart: monday.getTime() };
+  }
+
+  function ensureWeekReset(cls) {
+    if (!cls.weekStart || cls.weekStart !== weekContext.weekStart) {
+      (cls.students || []).forEach(function (s) { s.weeklyScore = 0; });
+      cls.weekStart = weekContext.weekStart;
+    }
+  }
+
+  function getCurrentClass() {
+    if (!app.currentClassId) return null;
+    for (var i = 0; i < app.classes.length; i++) {
+      if (app.classes[i].id === app.currentClassId) return app.classes[i];
+    }
+    return null;
+  }
+
+  function syncStudentGridCompactClass() {
+    var grid = document.getElementById('student-grid');
+    if (!grid) return;
+    grid.classList.toggle('student-grid--compact', !!app.global.hideStudentHousePreview);
+  }
+
+  function updateToggleHousePreviewButton() {
+    var btn = document.getElementById('btn-toggle-house-preview');
+    if (!btn) return;
+    var hidden = !!app.global.hideStudentHousePreview;
+    btn.textContent = hidden ? '\u663e\u793a\u623f\u5c4b\u56fe' : '\u6536\u8d77\u623f\u5c4b\u56fe';
+    btn.setAttribute('aria-pressed', hidden ? 'true' : 'false');
+  }
+
+  function getHouseTypeIdForStudent(student, cls) {
+    return (student && student.houseTypeId) || (cls && cls.defaultHouseTypeId) || DEFAULT_HOUSE_TYPE_ID;
+  }
+
+  function getHouseThemeForStudent(student, cls) {
+    var tid = getHouseTypeIdForStudent(student, cls);
+    for (var i = 0; i < app.global.houseThemes.length; i++) {
+      if (app.global.houseThemes[i].id === tid) return app.global.houseThemes[i];
+    }
+    return app.global.houseThemes[0];
+  }
+
+  /** 班级默认房屋类型（新学生、未指定类型的学生回退） */
+  function getHouseThemeForClass(cls) {
+    var tid = (cls && cls.defaultHouseTypeId) || DEFAULT_HOUSE_TYPE_ID;
+    for (var j = 0; j < app.global.houseThemes.length; j++) {
+      if (app.global.houseThemes[j].id === tid) return app.global.houseThemes[j];
+    }
+    return app.global.houseThemes[0];
+  }
+
+  /** 累计完成「当前房屋全阶段」并结算获得新房子的次数 */
+  function countAcquiredHouses(student) {
+    var n = parseInt(student && student.acquiredHouseCount, 10);
+    return isNaN(n) || n < 0 ? 0 : n;
+  }
+
+  function randomHouseTypeIdExcluding(excludeId) {
+    if (HOUSE_TYPES_CATALOG.length <= 1) return HOUSE_TYPES_CATALOG[0].id;
+    var picks = [];
+    for (var pi = 0; pi < HOUSE_TYPES_CATALOG.length; pi++) {
+      if (HOUSE_TYPES_CATALOG[pi].id !== excludeId) picks.push(HOUSE_TYPES_CATALOG[pi]);
+    }
+    if (!picks.length) return randomHouseTypeId();
+    return picks[Math.floor(Math.random() * picks.length)].id;
+  }
+
+  /** 房屋进度首次到达 Lv.11：清零总分与基线、随机新房、获得房子数+1 */
+  function maybeSettleHouseOnMax(cls, student, beforeLevel) {
+    if (!student || !cls) return false;
+    var cfg = getLevelThresholds();
+    var base = student.houseBaselineScore || 0;
+    var prog = Math.max(0, (student.score || 0) - base);
+    var curLv = getLevelFromProgress(prog, cfg);
+    if (curLv !== 11 || beforeLevel >= 11) return false;
+    var theme = getHouseThemeForStudent(student, cls);
+    var oldTypeName = theme.typeName || '';
+    student.acquiredHouseCount = (parseInt(student.acquiredHouseCount, 10) || 0) + 1;
+    var oldHid = getHouseTypeIdForStudent(student, cls);
+    student.score = 0;
+    student.houseBaselineScore = 0;
+    student.houseTypeId = randomHouseTypeIdExcluding(oldHid);
+    student.effectAssignments = randomEffectAssignments();
+    var nt = getHouseThemeForStudent(student, cls);
+    pendingCelebrations.push({
+      studentName: student.name,
+      oldHouse: oldTypeName + ' Lv.11',
+      newHouse: nt.typeName || ''
+    });
+    return true;
+  }
+
+  function showNextCelebration(chain, idx) {
+    if (idx >= chain.length) return;
+    var p = chain[idx];
+    var overlay = document.createElement('div');
+    overlay.className = 'house-celebrate-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.innerHTML =
+      '<div class="house-celebrate-box">' +
+      '<div class="celebrate-emoji">\uD83C\uDF89</div>' +
+      '<h2 class="celebrate-title">\u606d\u559c ' + escapeHtml(p.studentName) + '\uff01</h2>' +
+      '<p class="celebrate-line">\u5b8c\u6210\u300c' + escapeHtml(p.oldHouse) + '\u300d\u5168\u9636\u6bb5\uff01</p>' +
+      '<p class="celebrate-highlight">\u83b7\u5f97\u623f\u5b50\u6570 +1</p>' +
+      '<p class="celebrate-line">\u65b0\u623f\u5c4b\uff1a' + escapeHtml(p.newHouse) + '</p>' +
+      '<p class="celebrate-hint">\u79ef\u5206\u5df2\u7ed3\u7b97\uff0c\u5f00\u59cb\u65b0\u7684\u5efa\u9020\u4e4b\u65c5\u3002</p>' +
+      '<button type="button" class="btn celebrate-btn">\u592a\u68d2\u4e86</button></div>';
+    var done = false;
+    var tid = null;
+    var goNext = function () {
+      if (done) return;
+      done = true;
+      if (tid != null) window.clearTimeout(tid);
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      showNextCelebration(chain, idx + 1);
+    };
+    overlay.querySelector('.celebrate-btn').onclick = goNext;
+    overlay.onclick = function (e) {
+      if (e.target === overlay) goNext();
+    };
+    document.body.appendChild(overlay);
+    tid = window.setTimeout(goNext, 4500);
+  }
+
+  function flushPendingCelebrations() {
+    if (!pendingCelebrations.length) return;
+    var chain = pendingCelebrations.slice();
+    pendingCelebrations.length = 0;
+    showNextCelebration(chain, 0);
+  }
+
+  function fillHousePreviewIntoStack(stack, student, cls) {
+    ensureStudentHouseFields(student);
+    var typeId = getHouseTypeIdForStudent(student, cls);
+    var theme = getHouseThemeForStudent(student, cls);
+    var lv = getStudentLevel(student, cls);
+    var imgLev = getDisplayImageLevel(lv);
+    var url = getHouseImageUrl(typeId, imgLev);
+    stack.innerHTML = '';
+    stack.className = 'house-preview-stack';
+    if (app.global.houseEffectsEnabled === false) stack.classList.add('house-effects-off');
+    var img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    var themeRef = theme;
+    var triedPngFallback = false;
+    img.onerror = function () {
+      if (!triedPngFallback && /\.webp(\?|#|$)/i.test(img.src)) {
+        triedPngFallback = true;
+        img.src = img.src.replace(/\.webp(\?|#|$)/i, '.png$1');
+        return;
+      }
+      stack.innerHTML = '';
+      stack.classList.add('is-emoji-fallback');
+      stack.style.display = 'flex';
+      stack.style.alignItems = 'center';
+      stack.style.justifyContent = 'center';
+      stack.textContent = themeRef.icon || '\uD83C\uDFE0';
+    };
+    stack.appendChild(img);
+    if (levelNeedsDust(lv) && app.global.houseEffectsEnabled !== false) {
+      var dOv = document.createElement('div');
+      dOv.className = 'house-dust-overlay';
+      var dPt = document.createElement('div');
+      dPt.className = 'house-dust-particles';
+      var dustCount = 14;
+      for (var pi = 0; pi < dustCount; pi++) {
+        var dot = document.createElement('span');
+        dot.style.left = (6 + Math.random() * 88).toFixed(1) + '%';
+        dot.style.top = (6 + Math.random() * 88).toFixed(1) + '%';
+        dot.style.animationDelay = (Math.random() * 2.8).toFixed(2) + 's';
+        dot.style.animationDuration = (4.2 + Math.random() * 2.6).toFixed(2) + 's';
+        dot.style.transform = 'scale(' + (0.7 + Math.random() * 0.8).toFixed(2) + ')';
+        dPt.appendChild(dot);
+      }
+      stack.appendChild(dOv);
+      stack.appendChild(dPt);
+    }
+    var fxClass = getEffectClassForLevel(student, lv);
+    if (fxClass) {
+      var fx = document.createElement('div');
+      fx.className = 'house-fx-layer ' + fxClass;
+      stack.appendChild(fx);
+    }
+  }
+
+  function houseLabelForStudent(student, cls) {
+    ensureStudentHouseFields(student);
+    var theme = getHouseThemeForStudent(student, cls);
+    var lv = getStudentLevel(student, cls);
+    var url = getHouseImageUrl(getHouseTypeIdForStudent(student, cls), getDisplayImageLevel(lv));
+    var typeIcon = theme.icon || '';
+    return typeIcon + ' <img src="' + escapeHtml(url) + '" alt="" style="width:22px;height:22px;vertical-align:middle;border-radius:6px;" onerror="this.style.display=\'none\'" /> Lv.' + lv;
+  }
+
+  function fillAvatarWithHouseStage(el, student, cls) {
+    var stacks = el.querySelectorAll('.house-preview-stack');
+    for (var si = 0; si < stacks.length; si++) el.removeChild(stacks[si]);
+    el.classList.remove('is-emoji-fallback');
+    var stack = document.createElement('div');
+    el.appendChild(stack);
+    fillHousePreviewIntoStack(stack, student, cls);
+  }
+
+  function studentHouseAvatarInnerHtml(student, cls) {
+    ensureStudentHouseFields(student);
+    var typeId = getHouseTypeIdForStudent(student, cls);
+    var theme = getHouseThemeForStudent(student, cls);
+    var url = getHouseImageUrl(typeId, getDisplayImageLevel(getStudentLevel(student, cls)));
+    return '<img src="' + escapeHtml(url) + '" alt=""/>';
+  }
+
+  function rankWithTies(students, keyFn) {
+    var arr = students.slice().sort(function (a, b) { return keyFn(b) - keyFn(a); });
+    var ranks = [];
+    var lastVal = null;
+    var rankNum = 0;
+    var pos = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var v = keyFn(arr[i]);
+      pos++;
+      if (lastVal === null || v !== lastVal) {
+        rankNum = pos;
+        lastVal = v;
+      }
+      ranks.push({ student: arr[i], rank: rankNum, value: v });
+    }
+    return ranks;
+  }
+
+  function podiumCollectRank(ranked, targetRank) {
+    var list = [];
+    var val = 0;
+    for (var i = 0; i < ranked.length; i++) {
+      if (ranked[i].rank === targetRank) {
+        list.push(ranked[i].student);
+        val = ranked[i].value;
+      }
+    }
+    return { students: list, score: val };
+  }
+
+  function podiumHtml(cls) {
+    ensureWeekReset(cls);
+    var students = cls.students || [];
+    if (!students.length) return '<p class="hint">暂无学生</p>';
+    var ranked = rankWithTies(students, function (s) { return s.score || 0; });
+    var g1 = podiumCollectRank(ranked, 1);
+    var g2 = podiumCollectRank(ranked, 2);
+    var g3 = podiumCollectRank(ranked, 3);
+    var maxScore = Math.max(g1.score || 0, g2.score || 0, g3.score || 0, 1);
+    var barMax = 112;
+    function barHeightPx(g) {
+      if (!g.students.length) return 0;
+      var h = (g.score / maxScore) * barMax;
+      return Math.max(28, Math.round(h));
+    }
+    function cellHtml(g, tierClass) {
+      if (!g.students.length) {
+        return '<div class="podium-cell podium-cell--empty"><div class="podium-bar-placeholder" aria-hidden="true"></div></div>';
+      }
+      var names = g.students.map(function (st) { return escapeHtml(st.name); }).join('\u3001');
+      var house = houseLabelForStudent(g.students[0], cls);
+      var h = barHeightPx(g);
+      return '<div class="podium-cell">' +
+        '<div class="podium-bar podium-bar--' + tierClass + '" style="height:' + h + 'px">' +
+        '<div class="podium-bar-names">' + names + '</div>' +
+        '<div class="podium-bar-house">' + house + '</div>' +
+        '</div></div>';
+    }
+    return '<div class="podium-chart" role="img" aria-label="\u79ef\u5206\u5c55\u793a">' +
+      '<div class="podium-bars-grid">' +
+      cellHtml(g2, 'a') +
+      cellHtml(g1, 'b') +
+      cellHtml(g3, 'c') +
+      '</div></div>';
+  }
+
+  function randomStudentEmoji() {
+    return STUDENT_EMOJIS[Math.floor(Math.random() * STUDENT_EMOJIS.length)];
+  }
+
+  /** 若教师在设置中上传了图标库，新学生优先随机使用其中图片 */
+  function randomStudentAvatarFields() {
+    var lib = app.global.iconLibrary || [];
+    if (lib.length) {
+      return { avatarUrl: lib[Math.floor(Math.random() * lib.length)], avatarEmoji: '' };
+    }
+    return { avatarUrl: '', avatarEmoji: randomStudentEmoji() };
+  }
+
+  function parseStudentPaste(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.indexOf(',') !== -1) {
+        var parts = line.split(',');
+        var name = parts[0].trim();
+        var pts = parseInt(parts[1], 10);
+        if (!name) continue;
+        out.push({ name: name, score: isNaN(pts) ? 0 : pts });
+      } else {
+        out.push({ name: line, score: 0 });
+      }
+    }
+    return out;
+  }
+
+  function randomHouseTypeId() {
+    return HOUSE_TYPES_CATALOG[Math.floor(Math.random() * HOUSE_TYPES_CATALOG.length)].id;
+  }
+
+  function renderClassSelect() {
+    var sel = document.getElementById('class-select');
+    sel.innerHTML = '';
+    for (var i = 0; i < app.classes.length; i++) {
+      var c = app.classes[i];
+      var opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    }
+    sel.value = app.currentClassId || '';
+    sel.onchange = function () {
+      app.currentClassId = sel.value;
+      saveAppState();
+      refreshAll();
+    };
+  }
+
+  function updateClassAvatarDisplay() {
+    var el = document.getElementById('class-avatar-display');
+    var cls = getCurrentClass();
+    el.innerHTML = '';
+    if (!cls) return;
+    if (cls.avatarIsImage && cls.avatar && cls.avatar.indexOf('data:') === 0) {
+      var img = document.createElement('img');
+      img.src = cls.avatar;
+      img.alt = '';
+      el.appendChild(img);
+    } else {
+      el.textContent = cls.avatar || CLASS_EMOJIS[0];
+    }
+  }
+
+  function renderStudents() {
+    var grid = document.getElementById('student-grid');
+    syncStudentGridCompactClass();
+    grid.innerHTML = '';
+    var cls = getCurrentClass();
+    if (!cls) {
+      grid.innerHTML = '<div class="empty-state">请先 <button type="button" class="btn" id="empty-new-class">创建班级</button>，或通过左上角流程完成初始化。</div>';
+      var nb = document.getElementById('empty-new-class');
+      if (nb) nb.onclick = function () { openWizard(false); };
+      return;
+    }
+    if (!(cls.students || []).length) {
+      grid.innerHTML = '<div class="empty-state">本班暂无学生。请打开「设置」批量导入，或点击 <button type="button" class="btn" id="empty-add-stu">添加学生</button>。</div>';
+      var ab = document.getElementById('empty-add-stu');
+      if (ab) ab.onclick = function () { showSettings(); };
+      return;
+    }
+    ensureWeekReset(cls);
+    (cls.students || []).forEach(function (s) {
+      ensureStudentHouseFields(s);
+      var card = document.createElement('div');
+      card.className = 'card student-card' + (pointsMode ? ' points-selectable' : '') + (pointsMode && selectedStudentIds[s.id] ? ' selected' : '');
+      card.setAttribute('data-student-id', s.id);
+      if (pointsMode) {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.onclick = function () {
+          if (selectedStudentIds[s.id]) delete selectedStudentIds[s.id];
+          else selectedStudentIds[s.id] = true;
+          card.classList.toggle('selected', !!selectedStudentIds[s.id]);
+        };
+        card.onkeydown = function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            card.click();
+          }
+        };
+      }
+      var slv = getStudentLevel(s, cls);
+      var av = document.createElement('div');
+      av.className = 'card-house-preview';
+      var badge = document.createElement('div');
+      badge.className = 'lv-badge lv-' + slv;
+      badge.textContent = 'Lv.' + slv;
+      badge.title = levelTooltipText(slv);
+      av.appendChild(badge);
+      fillAvatarWithHouseStage(av, s, cls);
+      var cname = document.createElement('div');
+      cname.className = 'house-custom-name';
+      cname.textContent = (s.houseCustomName && String(s.houseCustomName).trim()) ? String(s.houseCustomName).trim() : '\u672a\u547d\u540d\u5c0f\u5c4b';
+      cname.title = '\u70b9\u51fb\u7f16\u8f91\u623f\u5c4b\u540d\u79f0';
+      var chBtn = document.createElement('button');
+      chBtn.type = 'button';
+      chBtn.className = 'btn-change-house-type';
+      chBtn.textContent = '\u66f4\u6362\u623f\u5c4b\u7c7b\u578b';
+      if (!pointsMode) {
+        cname.onclick = function (ev) {
+          ev.stopPropagation();
+          openHouseNameEditor(s);
+        };
+        chBtn.onclick = function (ev) {
+          ev.stopPropagation();
+          openHouseTypePicker(s);
+        };
+      } else {
+        chBtn.disabled = true;
+        chBtn.style.opacity = '0.5';
+      }
+      var head = document.createElement('div');
+      head.className = 'card-head';
+      var name = document.createElement('div');
+      name.className = 'card-name';
+      name.textContent = s.name;
+      var score = document.createElement('div');
+      score.className = 'card-score';
+      score.textContent = (s.score || 0) + ' 分';
+      head.appendChild(name);
+      head.appendChild(score);
+      var house = document.createElement('div');
+      house.className = 'card-house';
+      house.innerHTML = houseLabelForStudent(s, cls);
+      card.appendChild(av);
+      card.appendChild(cname);
+      card.appendChild(chBtn);
+      card.appendChild(head);
+      card.appendChild(house);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderPointsLog() {
+    var list = document.getElementById('points-log-list');
+    list.innerHTML = '';
+    var cls = getCurrentClass();
+    if (!cls) return;
+    var logs = (cls.pointLogs || []).slice().reverse();
+    if (!logs.length) {
+      list.innerHTML = '<p class="hint">暂无记录</p>';
+      return;
+    }
+    logs.forEach(function (log) {
+      var row = document.createElement('div');
+      row.className = 'log-item';
+      var t = new Date(log.time);
+      var sign = log.delta >= 0 ? '+' : '';
+      row.innerHTML = '<span>' + escapeHtml(t.toLocaleString()) + '</span>' +
+        '<span>' + escapeHtml(log.studentName) + '</span>' +
+        '<span>' + escapeHtml(log.reason) + '</span>' +
+        '<strong>' + sign + log.delta + '</strong>' +
+        '<button type="button" class="btn ghost" data-log-id="' + escapeHtml(log.id) + '">撤回</button>';
+      row.querySelector('button').onclick = function () { undoLog(cls, log.id); };
+      list.appendChild(row);
+    });
+  }
+
+  function applyScoreChange(cls, student, delta, reason) {
+    ensureStudentHouseFields(student);
+    var cfg = getLevelThresholds();
+    var baseline = student.houseBaselineScore || 0;
+    var beforeScore = student.score || 0;
+    var befProg = Math.max(0, beforeScore - baseline);
+    var befLv = getLevelFromProgress(befProg, cfg);
+    var afterDelta = beforeScore + delta;
+    if (afterDelta < 0) afterDelta = 0;
+    student.score = afterDelta;
+    var settled = maybeSettleHouseOnMax(cls, student, befLv);
+    if (!settled && delta > 0) {
+      var aftProg = Math.max(0, student.score - baseline);
+      var aftLv = getLevelFromProgress(aftProg, cfg);
+      if (aftLv > befLv) {
+        pendingUpgradeEvents.push({ studentId: student.id, befLv: befLv, aftLv: aftLv });
+      }
+    }
+    student.weeklyScore = (student.weeklyScore || 0) + delta;
+    if (student.weeklyScore < 0) student.weeklyScore = 0;
+    cls.pointLogs = cls.pointLogs || [];
+    cls.pointLogs.push({
+      id: uid(),
+      time: Date.now(),
+      studentId: student.id,
+      studentName: student.name,
+      reason: reason,
+      delta: delta,
+      beforeScore: beforeScore
+    });
+  }
+
+  function undoLog(cls, logId) {
+    var logs = cls.pointLogs || [];
+    var idx = -1;
+    var log = null;
+    for (var i = 0; i < logs.length; i++) {
+      if (logs[i].id === logId) { idx = i; log = logs[i]; break; }
+    }
+    if (!log) return;
+    var st = null;
+    for (var j = 0; j < cls.students.length; j++) {
+      if (cls.students[j].id === log.studentId) { st = cls.students[j]; break; }
+    }
+    if (!st) return;
+    st.score = (st.score || 0) - log.delta;
+    if (st.score < 0) st.score = 0;
+    st.weeklyScore = (st.weeklyScore || 0) - log.delta;
+    if (st.weeklyScore < 0) st.weeklyScore = 0;
+    logs.splice(idx, 1);
+    saveAppState();
+    refreshAll();
+  }
+
+  function runPointReason(reason) {
+    var cls = getCurrentClass();
+    if (!cls) return;
+    var ids = Object.keys(selectedStudentIds);
+    if (!ids.length) { alert('请先点击学生卡片选中'); return; }
+    ids.forEach(function (sid) {
+      for (var i = 0; i < cls.students.length; i++) {
+        if (cls.students[i].id === sid) {
+          applyScoreChange(cls, cls.students[i], reason.value, reason.label);
+          break;
+        }
+      }
+    });
+    saveAppState();
+    refreshAll();
+    processPendingUpgradeEvents();
+    flushPendingCelebrations();
+  }
+
+  function showUpgradePopMessage(text) {
+    var ov = document.createElement('div');
+    ov.className = 'upgrade-pop-overlay';
+    ov.innerHTML = '<div class="upgrade-pop-box">' + escapeHtml(text) + '</div>';
+    var close = function () {
+      if (ov.parentNode) ov.parentNode.removeChild(ov);
+    };
+    ov.onclick = close;
+    document.body.appendChild(ov);
+    window.setTimeout(close, 3000);
+  }
+
+  function processPendingUpgradeEvents() {
+    if (!pendingUpgradeEvents.length) return;
+    if (app.global.animUpgradeEnabled === false) {
+      pendingUpgradeEvents.length = 0;
+      return;
+    }
+    var list = pendingUpgradeEvents.slice();
+    pendingUpgradeEvents.length = 0;
+    var delay = 0;
+    list.forEach(function (ev) {
+      var card = document.querySelector('.student-card[data-student-id="' + ev.studentId + '"]');
+      if (card) {
+        card.classList.add('student-card-flash');
+        window.setTimeout(function () { card.classList.remove('student-card-flash'); }, 1100);
+      }
+      if (ev.befLv === 1 && ev.aftLv >= 2) {
+        var pv = card && card.querySelector('.card-house-preview');
+        if (pv) {
+          pv.classList.add('sweep-dust');
+          window.setTimeout(function () { pv.classList.remove('sweep-dust'); }, 1100);
+        }
+      }
+      var msg = (ev.aftLv - ev.befLv > 1)
+        ? '\u8fde\u5347 ' + (ev.aftLv - ev.befLv) + ' \u7ea7\uff01\u5f53\u524d Lv.' + ev.aftLv
+        : '\u606d\u559c\u5347\u7ea7\u5230 Lv.' + ev.aftLv + '\uff01';
+      (function (d, m) {
+        window.setTimeout(function () { showUpgradePopMessage(m); }, d);
+      })(delay, msg);
+      delay += 3200;
+    });
+  }
+
+  function renderBottomPointsBar() {
+    var bar = document.getElementById('bottom-points-bar');
+    if (!pointsMode) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+    bar.classList.remove('hidden');
+    var reasons = app.global.pointReasons || [];
+    var html = '<div class="reason-wrap">';
+    reasons.forEach(function (r) {
+      var sign = r.value >= 0 ? '+' : '';
+      html += '<button type="button" class="reason-btn" data-rid="' + escapeHtml(r.id) + '">' + escapeHtml(r.label) + ' ' + sign + r.value + '</button>';
+    });
+    html += '</div><button type="button" class="btn ghost" id="bar-exit-points">退出积分模式</button>';
+    bar.innerHTML = html;
+    bar.querySelectorAll('.reason-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-rid');
+        var reason = null;
+        for (var i = 0; i < reasons.length; i++) {
+          if (reasons[i].id === id) { reason = reasons[i]; break; }
+        }
+        if (reason) runPointReason(reason);
+      };
+    });
+    var ex = document.getElementById('bar-exit-points');
+    if (ex) ex.onclick = exitPointsMode;
+  }
+
+  function exitPointsMode() {
+    pointsMode = false;
+    selectedStudentIds = {};
+    document.getElementById('sidebar-normal').classList.remove('hidden');
+    document.getElementById('sidebar-points').classList.add('hidden');
+    document.getElementById('btn-select-all').classList.add('hidden');
+    document.getElementById('bottom-points-bar').classList.add('hidden');
+    refreshAll();
+  }
+
+  function enterPointsMode() {
+    pointsMode = true;
+    selectedStudentIds = {};
+    document.getElementById('sidebar-normal').classList.add('hidden');
+    document.getElementById('sidebar-points').classList.remove('hidden');
+    document.getElementById('btn-select-all').classList.remove('hidden');
+    renderPointsLog();
+    renderBottomPointsBar();
+    renderStudents();
+  }
+
+  document.getElementById('nav-points').onclick = function () {
+    if (uiMode === 'rewards') backToMainList();
+    if (!getCurrentClass()) { alert('请先创建班级'); return; }
+    enterPointsMode();
+  };
+  document.getElementById('exit-points-mode').onclick = exitPointsMode;
+  document.getElementById('btn-select-all').onclick = function () {
+    var cls = getCurrentClass();
+    if (!cls) return;
+    var all = true;
+    for (var i = 0; i < cls.students.length; i++) {
+      if (!selectedStudentIds[cls.students[i].id]) { all = false; break; }
+    }
+    if (all) selectedStudentIds = {};
+    else {
+      selectedStudentIds = {};
+      cls.students.forEach(function (s) { selectedStudentIds[s.id] = true; });
+    }
+    renderStudents();
+  };
+
+  function openModal(html, wide) {
+    var host = document.getElementById('modal-host');
+    host.innerHTML = '<div class="overlay" id="dyn-overlay"><div class="modal' + (wide ? ' wide' : '') + '" id="dyn-modal">' + html + '</div></div>';
+    var ov = document.getElementById('dyn-overlay');
+    ov.addEventListener('click', function (e) {
+      if (e.target === ov) closeModal();
+    });
+  }
+
+  function closeModal() {
+    document.getElementById('modal-host').innerHTML = '';
+  }
+
+  function openHouseNameEditor(student) {
+    var cls = getCurrentClass();
+    if (!cls || !student) return;
+    var cur = (student.houseCustomName && String(student.houseCustomName).trim()) || '';
+    openModal(
+      '<h3>\u623f\u5c4b\u540d\u79f0</h3><p class="hint">' + escapeHtml(student.name) + '</p>' +
+        '<div class="field"><label>\u81ea\u5b9a\u4e49\u540d\u79f0</label><input type="text" id="house-name-inp" maxlength="40" value="' +
+        escapeHtml(cur) + '" placeholder="\u672a\u547d\u540d\u5c0f\u5c4b"/></div>' +
+        '<div class="btn-row"><button type="button" class="btn" id="house-name-ok">\u4fdd\u5b58</button><button type="button" class="btn ghost" id="house-name-cancel">\u53d6\u6d88</button></div>',
+      false
+    );
+    document.getElementById('house-name-cancel').onclick = closeModal;
+    document.getElementById('house-name-ok').onclick = function () {
+      student.houseCustomName = (document.getElementById('house-name-inp').value || '').trim();
+      saveAppState();
+      closeModal();
+      refreshAll();
+    };
+  }
+
+  function applyHouseTypeChange(student, newHid) {
+    var cls = getCurrentClass();
+    if (!cls || !student) return;
+    ensureStudentHouseFields(student);
+    var lv = getStudentLevel(student, cls);
+    if (lv <= 1) {
+      student.houseTypeId = newHid;
+      student.effectAssignments = randomEffectAssignments();
+      saveAppState();
+      closeModal();
+      refreshAll();
+      return;
+    }
+    if (!confirm('\u66f4\u6362\u623f\u5c4b\u7c7b\u578b\u5c06\u91cd\u7f6e\u5f53\u524d\u623f\u5c4b\u5230 Lv.1\uff0c\u5f53\u524d\u7b49\u7ea7 Lv.' + lv + ' \u5c06\u88ab\u6e05\u7a7a\uff0c\u79ef\u5206\u4fdd\u7559\u3002\u786e\u5b9a\u8981\u66f4\u6362\u5417\uff1f')) return;
+    student.houseTypeId = newHid;
+    student.houseBaselineScore = student.score || 0;
+    student.effectAssignments = randomEffectAssignments();
+    saveAppState();
+    closeModal();
+    refreshAll();
+  }
+
+  function openHouseTypePicker(student) {
+    var cls = getCurrentClass();
+    if (!cls || !student) return;
+    ensureStudentHouseFields(student);
+    var curId = getHouseTypeIdForStudent(student, cls);
+    var demoFx = ['fx-rainbow', 'fx-crystal', 'fx-rain', 'fx-stardust'];
+    var html = '<h3>\u9009\u62e9\u623f\u5c4b\u7c7b\u578b \u00b7 ' + escapeHtml(student.name) + '</h3>' +
+      '<p class="hint">\u6bcf\u9879\u663e\u793a\u6700\u9ad8\u7ea7\u56fe\uff086.png\uff09\u4e0e\u793a\u610f\u7279\u6548\u3002 Lv.1 \u53ef\u968f\u610f\u5207\u6362\uff1b Lv.2 \u8d77\u5207\u6362\u9700\u786e\u8ba4\u5e76\u91cd\u7f6e\u623f\u5c4b\u8fdb\u5ea6\u81f3 Lv.1\uff08\u603b\u5206\u4e0d\u53d8\uff09\u3002</p>' +
+      '<div class="house-pick-grid">';
+    for (var pi = 0; pi < HOUSE_TYPES_CATALOG.length; pi++) {
+      var h = HOUSE_TYPES_CATALOG[pi];
+      var fx = demoFx[pi % demoFx.length];
+      var img6 = getHouseImageUrl(h.id, 6);
+      var curCls = 'house-pick-cell' + (h.id === curId ? ' is-current' : '');
+      html += '<button type="button" class="' + curCls + '" data-hid="' + escapeHtml(h.id) + '">' +
+        '<div class="house-pick-preview"><img src="' + escapeHtml(img6) + '" alt=""/>' +
+        '<div class="house-fx-layer ' + fx + '"></div></div>' +
+        '<div class="house-pick-label">' + escapeHtml(h.icon + ' ' + h.name) + '</div></button>';
+    }
+    html += '</div><div class="btn-row"><button type="button" class="btn secondary" id="house-pick-close">\u5173\u95ed</button></div>';
+    openModal(html, true);
+    document.getElementById('house-pick-close').onclick = closeModal;
+    document.querySelectorAll('.house-pick-cell').forEach(function (btn) {
+      btn.onclick = function () {
+        var hid = btn.getAttribute('data-hid');
+        if (hid === curId) {
+          closeModal();
+          return;
+        }
+        applyHouseTypeChange(student, hid);
+      };
+    });
+  }
+
+  function openStatsModal() {
+    var cls = getCurrentClass();
+    if (!cls) { alert('暂无班级'); return; }
+    ensureWeekReset(cls);
+    var students = cls.students || [];
+    var rankedWeek = rankWithTies(students, function (s) { return s.weeklyScore || 0; });
+    var rankedTotal = rankWithTies(students, function (s) { return s.score || 0; });
+    var weekRankMap = {};
+    rankedWeek.forEach(function (x) { weekRankMap[x.student.id] = x.rank; });
+    var totalRankMap = {};
+    rankedTotal.forEach(function (x) { totalRankMap[x.student.id] = x.rank; });
+
+    var cards = students.map(function (s) {
+      var wr = weekRankMap[s.id];
+      var tr = totalRankMap[s.id];
+      var medal = '';
+      if (wr === 1 || tr === 1) medal = '<div class="medal-ribbon">\uD83E\uDD47 金牌</div>';
+      else if (wr === 2 || tr === 2) medal = '<div class="medal-ribbon s2">\uD83E\uDD48 银牌</div>';
+      else if (wr === 3 || tr === 3) medal = '<div class="medal-ribbon s3">\uD83E\uDD49 铜牌</div>';
+      ensureStudentHouseFields(s);
+      var av = studentHouseAvatarInnerHtml(s, cls);
+      var slv = getStudentLevel(s, cls);
+      return '<div class="card stat-card">' + medal +
+        '<div class="card-avatar">' + av + '</div>' +
+        '<div class="card-name">' + escapeHtml(s.name) + '</div>' +
+        '<div class="card-score">总分 ' + (s.score || 0) + '</div>' +
+        '<div class="card-house">本周 +' + (s.weeklyScore || 0) + ' · Lv.' + slv + '</div>' +
+        '<div class="hint" style="text-align:center;margin-top:6px;">获得房子数：' + countAcquiredHouses(s) + '</div></div>';
+    }).join('');
+
+    openModal(
+      '<h2>班级之星</h2><p class="hint">本周积分增长榜（每周一自动重置）。头像角标按总分或本周名次显示奖牌。</p>' +
+      '<div class="stats-grid">' + cards + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn secondary" id="stats-close">关闭</button></div>',
+      true
+    );
+    document.getElementById('stats-close').onclick = closeModal;
+  }
+
+  document.getElementById('nav-stats').onclick = function () {
+    if (uiMode === 'rewards') backToMainList();
+    openStatsModal();
+  };
+
+  function renderRewardPanel() {
+    var panel = document.getElementById('reward-panel');
+    var grid = document.getElementById('student-grid');
+    var rewards = app.global.rewards || [];
+    var html = '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">' +
+      '<h2 style="margin:0;">奖励兑换</h2>' +
+      '<button type="button" class="btn ghost" id="reward-back">返回学生列表</button></div>' +
+      '<p class="hint">选择奖励后，再选择学生发起兑换（积分将扣除）。</p>';
+    rewards.forEach(function (rw) {
+      var ic = rw.image
+        ? '<span class="reward-icon"><img src="' + escapeHtml(rw.image) + '" alt=""/></span>'
+        : '<span class="reward-icon">' + escapeHtml(rw.icon || '\uD83C\uDF81') + '</span>';
+      html += '<div class="reward-row">' + ic +
+        '<div style="flex:1;min-width:120px;"><strong>' + escapeHtml(rw.name) + '</strong><div class="hint">' + rw.cost + ' 分</div></div>' +
+        '<button type="button" class="btn" data-rwid="' + escapeHtml(rw.id) + '">兑换</button></div>';
+    });
+    panel.innerHTML = html;
+    var rb = document.getElementById('reward-back');
+    if (rb) rb.onclick = function () { backToMainList(); refreshAll(); };
+    panel.querySelectorAll('[data-rwid]').forEach(function (btn) {
+      btn.onclick = function () {
+        var id = btn.getAttribute('data-rwid');
+        startRedeem(id);
+      };
+    });
+  }
+
+  function startRedeem(rewardId) {
+    var cls = getCurrentClass();
+    if (!cls || !cls.students.length) { alert('没有学生'); return; }
+    var rw = null;
+    for (var i = 0; i < app.global.rewards.length; i++) {
+      if (app.global.rewards[i].id === rewardId) { rw = app.global.rewards[i]; break; }
+    }
+    if (!rw) return;
+    var opts = cls.students.map(function (s) {
+      return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '（' + (s.score || 0) + '分）</option>';
+    }).join('');
+    openModal(
+      '<h3>兑换：' + escapeHtml(rw.name) + '</h3><p class="hint">需要 ' + rw.cost + ' 分</p>' +
+      '<div class="field"><label>选择学生</label><select id="redeem-stu">' + opts + '</select></div>' +
+      '<div class="btn-row"><button type="button" class="btn" id="redeem-ok">确认兑换</button><button type="button" class="btn ghost" id="redeem-cancel">取消</button></div>'
+    );
+    document.getElementById('redeem-cancel').onclick = closeModal;
+    document.getElementById('redeem-ok').onclick = function () {
+      var sid = document.getElementById('redeem-stu').value;
+      var st = null;
+      for (var j = 0; j < cls.students.length; j++) {
+        if (cls.students[j].id === sid) { st = cls.students[j]; break; }
+      }
+      if (!st) return;
+      if ((st.score || 0) < rw.cost) {
+        alert('积分不足');
+        return;
+      }
+      if (!confirm('确认扣除 ' + rw.cost + ' 分并向老师发起申请？')) return;
+      st.score -= rw.cost;
+      if (st.score < 0) st.score = 0;
+      st.weeklyScore = (st.weeklyScore || 0) - rw.cost;
+      if (st.weeklyScore < 0) st.weeklyScore = 0;
+      saveAppState();
+      closeModal();
+      alert('已向老师发起申请');
+      refreshAll();
+    };
+  }
+
+  /** @param {number} [activeTabIdx] 0 班级 1 积分规则 2 奖励 3 等级设置 */
+  function showSettings(activeTabIdx) {
+    var cls = getCurrentClass();
+    var tab = 0;
+    if (activeTabIdx !== undefined && activeTabIdx !== null) {
+      var p = parseInt(activeTabIdx, 10);
+      if (!isNaN(p) && p >= 0 && p <= 3) tab = p;
+    }
+    openModal(buildSettingsHtml(cls, tab), true);
+    wireSettings(cls, tab);
+  }
+
+  /** IE11 不支持 classList.toggle(token, force)，用 add/remove */
+  function applySettingsTab(idx) {
+    if (idx === undefined || idx === null) return;
+    var n = parseInt(idx, 10);
+    if (isNaN(n) || n < 0 || n > 3) return;
+    document.querySelectorAll('#set-tabs .tab').forEach(function (t) {
+      var ti = parseInt(t.getAttribute('data-t'), 10);
+      if (ti === n) t.classList.add('active');
+      else t.classList.remove('active');
+    });
+    for (var i = 0; i < 4; i++) {
+      var el = document.getElementById('set-p' + i);
+      if (!el) continue;
+      if (i === n) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+  }
+
+  /** @param {number} [tabIdx] 打开时选中的标签 0～3 */
+  function buildSettingsHtml(cls, tabIdx) {
+    var t = 0;
+    if (tabIdx !== undefined && tabIdx !== null) {
+      var q = parseInt(tabIdx, 10);
+      if (!isNaN(q) && q >= 0 && q <= 3) t = q;
+    }
+    function tabSpanClass(i) { return t === i ? 'tab active' : 'tab'; }
+    function panelClass(i) { return t === i ? 'tab-panel' : 'tab-panel hidden'; }
+    return '<h2>设置</h2><div class="tabs" id="set-tabs">' +
+      '<span class="' + tabSpanClass(0) + '" data-t="0">班级管理</span>' +
+      '<span class="' + tabSpanClass(1) + '" data-t="1">积分规则</span>' +
+      '<span class="' + tabSpanClass(2) + '" data-t="2">奖励兑换</span>' +
+      '<span class="' + tabSpanClass(3) + '" data-t="3">等级设置</span>' +
+      '</div>' +
+      '<div id="set-p0" class="' + panelClass(0) + '">' + tabClassHtml(cls) + '</div>' +
+      '<div id="set-p1" class="' + panelClass(1) + '">' + tabReasonsHtml() + '</div>' +
+      '<div id="set-p2" class="' + panelClass(2) + '">' + tabRewardsHtml() + '</div>' +
+      '<div id="set-p3" class="' + panelClass(3) + '">' + tabLevelSettingsHtml() + '</div>' +
+      '<p class="hint">修改会自动保存到本机浏览器。</p>' +
+      '<div class="btn-row"><button type="button" class="btn secondary" id="set-close">关闭</button></div>';
+  }
+
+  function tabLevelSettingsHtml() {
+    mergeDefaultLevelThresholds(app.global.levelThresholds);
+    var cfg = getLevelThresholds();
+    var rows = '';
+    for (var lv = 2; lv <= 11; lv++) {
+      rows += '<div class="field" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><label style="min-width:80px;">Lv.' + lv + ' \u95e8\u69db</label>' +
+        '<input type="number" min="0" class="level-th-input" data-lv="' + lv + '" value="' + cfg[lv] + '" style="width:100px;"/></div>';
+    }
+    var au = app.global.animUpgradeEnabled !== false ? ' checked' : '';
+    var he = app.global.houseEffectsEnabled !== false ? ' checked' : '';
+    return '<p class="hint">Lv.1 \u59cb\u7ec8\u4e3a 0 \u5206\u8d77\u3002\u8bf7\u4fdd\u8bc1 Lv.2～Lv.11 \u5206\u6570\u9012\u589e\uff0c\u5426\u5219\u7b49\u7ea7\u5224\u5b9a\u53ef\u80fd\u5f02\u5e38\u3002</p>' +
+      rows +
+      '<div class="btn-row"><button type="button" class="btn ghost" id="level-restore-default">\u6062\u590d\u9ed8\u8ba4\u95e8\u69db</button></div>' +
+      '<div class="field" style="margin-top:16px;"><label><input type="checkbox" id="set-anim-upgrade"' + au + '/> \u5f00\u542f\u5347\u7ea7\u52a8\u753b\u4e0e\u5f39\u7a97</label></div>' +
+      '<div class="field"><label><input type="checkbox" id="set-house-effects"' + he + '/> \u5f00\u542f\u5c45\u4f4f\u5c4b\u7279\u6548\u4e0e\u7070\u5c18\u6548\u679c</label></div>';
+  }
+
+  function tabClassHtml(cls) {
+    var name = cls ? escapeHtml(cls.name) : '';
+    var defHouseBlock = '';
+    if (cls) {
+      var curHid = cls.defaultHouseTypeId || DEFAULT_HOUSE_TYPE_ID;
+      defHouseBlock = '<div class="field"><label>新建学生默认房屋类型</label><select id="set-default-house-type">';
+      var lastSeries = '';
+      for (var hci = 0; hci < HOUSE_TYPES_CATALOG.length; hci++) {
+        var hc = HOUSE_TYPES_CATALOG[hci];
+        if (hc.series !== lastSeries) {
+          if (lastSeries) defHouseBlock += '</optgroup>';
+          defHouseBlock += '<optgroup label="' + escapeHtml(hc.series) + '">';
+          lastSeries = hc.series;
+        }
+        defHouseBlock += '<option value="' + escapeHtml(hc.id) + '"' + (hc.id === curHid ? ' selected' : '') + '>' +
+          escapeHtml(hc.icon + ' ' + hc.name) + '</option>';
+      }
+      if (lastSeries) defHouseBlock += '</optgroup>';
+      defHouseBlock += '</select><p class="hint">\u5361\u7247\u4e0a\u300c\u66f4\u6362\u623f\u5c4b\u7c7b\u578b\u300d\u5207\u6362\uff1b Lv.1～Lv.11 \u7531\u623f\u5c4b\u8fdb\u5ea6\uff08\u603b\u5206\u51cf\u57fa\u7ebf\uff09\u4e0e\u7b49\u7ea7\u8bbe\u7f6e\u51b3\u5b9a\u3002</p></div>';
+    }
+    var hideHpChk = app.global.hideStudentHousePreview ? ' checked' : '';
+    return '<div class="field"><label><input type="checkbox" id="set-hide-house-preview"' + hideHpChk + '/> \u5b66\u751f\u5217\u8868\u6536\u8d77\u623f\u5c4b\u5927\u56fe\uff08\u7f29\u77ed\u5361\u7247\uff0c\u4fbf\u4e8e\u624b\u673a\u5feb\u901f\u627e\u4eba\uff09</label></div>' +
+      '<div class="field"><label>班级名称</label><input type="text" id="set-class-name" value="' + name + '"/></div>' +
+      defHouseBlock +
+      '<label>班级头像预设</label><div class="avatar-picks" id="set-class-emojis"></div>' +
+      '<div class="field"><label>上传班级头像</label><input type="file" id="set-class-file" accept="image/*"/></div>' +
+      '<div class="field"><label>批量导入学生（每行姓名 或 姓名,积分）</label><textarea id="set-paste"></textarea></div>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn" id="btn-append-stu">追加学生</button>' +
+      '<button type="button" class="btn danger" id="btn-replace-stu">覆盖所有学生</button>' +
+      '<button type="button" class="btn secondary" id="btn-new-class">新建班级</button>' +
+      '</div>' +
+      (cls ? '<div class="field" style="margin-top:20px;padding-top:16px;border-top:2px dashed #f0dcc8;"><label style="color:#b85c4a;">危险操作</label><div class="btn-row"><button type="button" class="btn danger" id="btn-delete-class">删除当前班级</button></div><p class="hint">将永久删除本班所有学生、积分与日志，需连续两次确认。</p></div>' : '') +
+      '<div class="field"><label>教师图标库（多选上传，供新导入学生随机头像预览）</label>' +
+      '<input type="file" id="set-icon-lib" accept="image/*" multiple /></div>' +
+      '<div id="icon-lib-preview" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>' +
+      '<div class="btn-row">' +
+      '<button type="button" class="btn ghost" id="btn-export-json">导出 JSON</button>' +
+      '<button type="button" class="btn ghost" id="btn-export-csv">导出 CSV</button>' +
+      '</div>';
+  }
+
+  function tabReasonsHtml() {
+    var rows = (app.global.pointReasons || []).map(function (r) {
+      return '<div class="field" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">' +
+        '<div style="flex:1;min-width:140px;"><label>理由</label><input type="text" data-rid="' + escapeHtml(r.id) + '" class="rs-label" value="' + escapeHtml(r.label) + '"/></div>' +
+        '<div style="width:100px;"><label>分值</label><input type="text" data-rid="' + escapeHtml(r.id) + '" class="rs-val" value="' + r.value + '"/></div>' +
+        '<button type="button" class="btn danger rs-del" data-rid="' + escapeHtml(r.id) + '">删除</button></div>';
+    }).join('');
+    return rows + '<div class="btn-row"><button type="button" class="btn" id="rs-add">添加理由</button></div>';
+  }
+
+  function tabRewardsHtml() {
+    var rows = (app.global.rewards || []).map(function (r) {
+      return '<div class="field" style="border:1px solid #f0e4d8;border-radius:12px;padding:10px;">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+        '<div style="flex:1;min-width:120px;"><label>名称</label><input type="text" class="rw-name" data-rwid="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.name) + '"/></div>' +
+        '<div style="width:90px;"><label>积分</label><input type="text" class="rw-cost" data-rwid="' + escapeHtml(r.id) + '" value="' + r.cost + '"/></div>' +
+        '<div style="flex:1;min-width:100px;"><label>图标 Emoji</label><input type="text" class="rw-icon" data-rwid="' + escapeHtml(r.id) + '" value="' + escapeHtml(r.icon || '') + '"/></div>' +
+        '<div style="width:100%;"><label>上传图标图（可选）</label><input type="file" class="rw-file" data-rwid="' + escapeHtml(r.id) + '" accept="image/*"/></div>' +
+        '<button type="button" class="btn danger rw-del" data-rwid="' + escapeHtml(r.id) + '">删除</button></div></div>';
+    }).join('');
+    return rows + '<div class="btn-row"><button type="button" class="btn" id="rw-add">添加奖励</button>' +
+      '<button type="button" class="btn ghost" id="rw-default">恢复默认奖励</button></div>';
+  }
+
+  function renderIconLibPreview() {
+    var box = document.getElementById('icon-lib-preview');
+    if (!box) return;
+    box.innerHTML = '';
+    (app.global.iconLibrary || []).forEach(function (url, idx) {
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;width:56px;height:56px;border-radius:12px;overflow:hidden;border:2px solid #f0e4d8;';
+      var img = document.createElement('img');
+      img.src = url;
+      img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover';
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn danger';
+      rm.setAttribute('data-idx', String(idx));
+      rm.style.cssText = 'position:absolute;top:0;right:0;min-height:28px;padding:2px 8px;font-size:12px;';
+      rm.textContent = '\u00D7';
+      rm.onclick = function () {
+        var i = parseInt(rm.getAttribute('data-idx'), 10);
+        app.global.iconLibrary.splice(i, 1);
+        saveAppState();
+        renderIconLibPreview();
+      };
+      wrap.appendChild(img);
+      wrap.appendChild(rm);
+      box.appendChild(wrap);
+    });
+  }
+
+  function wireSettings(cls, activeTabIdx) {
+    document.getElementById('set-close').onclick = function () { closeModal(); refreshAll(); };
+    document.querySelectorAll('#set-tabs .tab').forEach(function (t) {
+      t.onclick = function () {
+        var idx = parseInt(t.getAttribute('data-t'), 10);
+        if (isNaN(idx) || idx < 0 || idx > 3) return;
+        applySettingsTab(idx);
+      };
+    });
+    applySettingsTab(activeTabIdx);
+    var restoreL = document.getElementById('level-restore-default');
+    if (restoreL) {
+      restoreL.onclick = function () {
+        app.global.levelThresholds = JSON.parse(JSON.stringify(DEFAULT_LEVEL_THRESHOLDS));
+        saveAppState();
+        closeModal();
+        showSettings(3);
+      };
+    }
+    document.querySelectorAll('.level-th-input').forEach(function (inp) {
+      inp.onchange = function () {
+        var lv = parseInt(inp.getAttribute('data-lv'), 10);
+        var v = parseInt(inp.value, 10);
+        if (isNaN(v) || v < 0) v = DEFAULT_LEVEL_THRESHOLDS[lv];
+        app.global.levelThresholds[lv] = v;
+        saveAppState();
+      };
+    });
+    var animUp = document.getElementById('set-anim-upgrade');
+    if (animUp) {
+      animUp.onchange = function () {
+        app.global.animUpgradeEnabled = !!animUp.checked;
+        saveAppState();
+        refreshAll();
+      };
+    }
+    var hef = document.getElementById('set-house-effects');
+    if (hef) {
+      hef.onchange = function () {
+        app.global.houseEffectsEnabled = !!hef.checked;
+        saveAppState();
+        refreshAll();
+      };
+    }
+    var hideHp = document.getElementById('set-hide-house-preview');
+    if (hideHp) {
+      hideHp.checked = !!app.global.hideStudentHousePreview;
+      hideHp.onchange = function () {
+        app.global.hideStudentHousePreview = !!hideHp.checked;
+        saveAppState();
+        syncStudentGridCompactClass();
+        updateToggleHousePreviewButton();
+      };
+    }
+    var emojiBox = document.getElementById('set-class-emojis');
+    if (emojiBox && cls) {
+      emojiBox.innerHTML = '';
+      CLASS_EMOJIS.forEach(function (em) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'avatar-pick' + (cls.avatar === em && !cls.avatarIsImage ? ' on' : '');
+        b.textContent = em;
+        b.onclick = function () {
+          cls.avatar = em;
+          cls.avatarIsImage = false;
+          saveAppState();
+          wireSettings(getCurrentClass(), 0);
+        };
+        emojiBox.appendChild(b);
+      });
+    }
+    var nameInput = document.getElementById('set-class-name');
+    if (nameInput && cls) {
+      nameInput.onchange = function () {
+        cls.name = nameInput.value.trim() || cls.name;
+        saveAppState();
+        renderClassSelect();
+      };
+    }
+    var defHouseSel = document.getElementById('set-default-house-type');
+    if (defHouseSel && cls) {
+      defHouseSel.onchange = function () {
+        cls.defaultHouseTypeId = defHouseSel.value;
+        saveAppState();
+      };
+    }
+    var cf = document.getElementById('set-class-file');
+    if (cf && cls) {
+      cf.onchange = function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          cls.avatar = r.result;
+          cls.avatarIsImage = true;
+          saveAppState();
+          wireSettings(getCurrentClass(), 0);
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      };
+    }
+    document.getElementById('btn-append-stu').onclick = function () {
+      if (!cls) return;
+      var list = parseStudentPaste(document.getElementById('set-paste').value);
+      list.forEach(function (p) {
+        var av = randomStudentAvatarFields();
+        cls.students.push({
+          id: uid(),
+          name: p.name,
+          score: p.score,
+          weeklyScore: 0,
+          avatarEmoji: av.avatarEmoji,
+          avatarUrl: av.avatarUrl,
+          acquiredHouseCount: 0,
+          houseTypeId: cls.defaultHouseTypeId || DEFAULT_HOUSE_TYPE_ID,
+          houseBaselineScore: 0,
+          houseCustomName: '',
+          effectAssignments: randomEffectAssignments()
+        });
+      });
+      document.getElementById('set-paste').value = '';
+      saveAppState();
+      alert('已追加 ' + list.length + ' 名学生');
+      refreshAll();
+    };
+    document.getElementById('btn-replace-stu').onclick = function () {
+      if (!cls) return;
+      if (!confirm('确定覆盖所有学生？此操作不可撤销。')) return;
+      var list = parseStudentPaste(document.getElementById('set-paste').value);
+      cls.students = list.map(function (p) {
+        var av = randomStudentAvatarFields();
+        return {
+          id: uid(),
+          name: p.name,
+          score: p.score,
+          weeklyScore: 0,
+          avatarEmoji: av.avatarEmoji,
+          avatarUrl: av.avatarUrl,
+          acquiredHouseCount: 0,
+          houseTypeId: cls.defaultHouseTypeId || DEFAULT_HOUSE_TYPE_ID,
+          houseBaselineScore: 0,
+          houseCustomName: '',
+          effectAssignments: randomEffectAssignments()
+        };
+      });
+      cls.pointLogs = [];
+      document.getElementById('set-paste').value = '';
+      saveAppState();
+      refreshAll();
+    };
+    document.getElementById('btn-new-class').onclick = function () {
+      closeModal();
+      openWizard(true);
+    };
+    var delClassBtn = document.getElementById('btn-delete-class');
+    if (delClassBtn && cls) {
+      delClassBtn.onclick = function () {
+        var cname = cls.name || '本班';
+        if (!confirm('确定要删除班级「' + cname + '」？所有学生、积分与日志将永久丢失且不可恢复。')) return;
+        if (!confirm('第二次确认：真的要删除「' + cname + '」吗？')) return;
+        var cid = cls.id;
+        app.classes = app.classes.filter(function (x) { return x.id !== cid; });
+        if (app.currentClassId === cid) {
+          app.currentClassId = app.classes.length ? app.classes[0].id : null;
+        }
+        saveAppState();
+        closeModal();
+        refreshAll();
+      };
+    }
+    var iconLibInput = document.getElementById('set-icon-lib');
+    if (iconLibInput) {
+      renderIconLibPreview();
+      iconLibInput.onchange = function (e) {
+        var files = e.target.files;
+        if (!files || !files.length) return;
+        var pending = 0;
+        for (var fi = 0; fi < files.length; fi++) {
+          if (files[fi].type && files[fi].type.indexOf('image') === 0) pending++;
+        }
+        if (!pending) {
+          e.target.value = '';
+          return;
+        }
+        var loaded = 0;
+        for (var fj = 0; fj < files.length; fj++) {
+          (function (file) {
+            if (!file.type || file.type.indexOf('image') !== 0) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              app.global.iconLibrary.push(ev.target.result);
+              loaded++;
+              if (loaded === pending) {
+                saveAppState();
+                renderIconLibPreview();
+              }
+            };
+            reader.readAsDataURL(file);
+          })(files[fj]);
+        }
+        e.target.value = '';
+      };
+    }
+
+    document.getElementById('btn-export-json').onclick = function () {
+      var blob = new Blob([JSON.stringify(app, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'class-export.json');
+    };
+    document.getElementById('btn-export-csv').onclick = function () {
+      if (!cls) return;
+      var lines = ['姓名,积分,本周积分,获得房子数'];
+      (cls.students || []).forEach(function (s) {
+        lines.push([s.name, s.score || 0, s.weeklyScore || 0, countAcquiredHouses(s)].join(','));
+      });
+      var blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      downloadBlob(blob, 'students.csv');
+    };
+
+    var rsAdd = document.getElementById('rs-add');
+    if (rsAdd) {
+      rsAdd.onclick = function () {
+        app.global.pointReasons.push({ id: uid(), label: '新理由', value: 1 });
+        saveAppState();
+        closeModal();
+        showSettings(1);
+      };
+    }
+    document.querySelectorAll('.rs-del').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-rid');
+        app.global.pointReasons = app.global.pointReasons.filter(function (x) { return x.id !== id; });
+        saveAppState();
+        closeModal();
+        showSettings(1);
+      };
+    });
+    document.querySelectorAll('.rs-label').forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.getAttribute('data-rid');
+        for (var i = 0; i < app.global.pointReasons.length; i++) {
+          if (app.global.pointReasons[i].id === id) {
+            app.global.pointReasons[i].label = inp.value;
+            break;
+          }
+        }
+        saveAppState();
+      };
+    });
+    document.querySelectorAll('.rs-val').forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.getAttribute('data-rid');
+        var v = parseInt(inp.value, 10);
+        if (isNaN(v)) v = 0;
+        for (var j = 0; j < app.global.pointReasons.length; j++) {
+          if (app.global.pointReasons[j].id === id) {
+            app.global.pointReasons[j].value = v;
+            break;
+          }
+        }
+        saveAppState();
+      };
+    });
+
+    var rwAdd = document.getElementById('rw-add');
+    if (rwAdd) {
+      rwAdd.onclick = function () {
+        app.global.rewards.push({ id: uid(), name: '新奖励', cost: 10, icon: '\uD83C\uDF81', image: '' });
+        saveAppState();
+        closeModal();
+        showSettings(2);
+      };
+    }
+    var rwDef = document.getElementById('rw-default');
+    if (rwDef) {
+      rwDef.onclick = function () {
+        app.global.rewards = defaultRewards();
+        saveAppState();
+        closeModal();
+        showSettings(2);
+      };
+    }
+    document.querySelectorAll('.rw-del').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-rwid');
+        app.global.rewards = app.global.rewards.filter(function (x) { return x.id !== id; });
+        saveAppState();
+        closeModal();
+        showSettings(2);
+      };
+    });
+    document.querySelectorAll('.rw-name').forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.getAttribute('data-rwid');
+        app.global.rewards.forEach(function (r) {
+          if (r.id === id) r.name = inp.value;
+        });
+        saveAppState();
+      };
+    });
+    document.querySelectorAll('.rw-cost').forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.getAttribute('data-rwid');
+        var v = parseInt(inp.value, 10);
+        if (isNaN(v)) v = 0;
+        app.global.rewards.forEach(function (r) {
+          if (r.id === id) r.cost = v;
+        });
+        saveAppState();
+      };
+    });
+    document.querySelectorAll('.rw-icon').forEach(function (inp) {
+      inp.onchange = function () {
+        var id = inp.getAttribute('data-rwid');
+        app.global.rewards.forEach(function (r) {
+          if (r.id === id) { r.icon = inp.value; r.image = ''; }
+        });
+        saveAppState();
+      };
+    });
+    document.querySelectorAll('.rw-file').forEach(function (inp) {
+      inp.onchange = function (e) {
+        var id = inp.getAttribute('data-rwid');
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          app.global.rewards.forEach(function (rw) {
+            if (rw.id === id) { rw.image = r.result; }
+          });
+          saveAppState();
+          closeModal();
+          showSettings(2);
+        };
+        r.readAsDataURL(f);
+        e.target.value = '';
+      };
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  document.getElementById('btn-toggle-house-preview').onclick = function () {
+    app.global.hideStudentHousePreview = !app.global.hideStudentHousePreview;
+    saveAppState();
+    syncStudentGridCompactClass();
+    updateToggleHousePreviewButton();
+    var hpSet = document.getElementById('set-hide-house-preview');
+    if (hpSet) hpSet.checked = !!app.global.hideStudentHousePreview;
+  };
+
+  document.getElementById('btn-house-self-check').onclick = async function () {
+    var btn = this;
+    if (btn.getAttribute('data-running') === '1') return;
+    btn.setAttribute('data-running', '1');
+    var oldText = btn.textContent;
+    btn.textContent = '自检中...';
+    btn.disabled = true;
+
+    try {
+      var res = await runHouseImageSelfCheck();
+      var msg = '图片自检完成：\n' +
+        '总数：' + res.total + '\n' +
+        '成功：' + res.ok + '\n' +
+        '失败：' + res.failed + '\n\n' +
+        (res.failed
+          ? '已在控制台输出失败明细（按 F12 查看）。\n建议优先检查目录名、等级文件名与扩展名。'
+          : '全部图片可访问。');
+      alert(msg);
+    } catch (err) {
+      console.error('[House Image Self Check] 运行异常', err);
+      alert('图片自检运行失败，请打开控制台查看错误。');
+    } finally {
+      btn.removeAttribute('data-running');
+      btn.textContent = oldText;
+      btn.disabled = false;
+    }
+  };
+
+  document.getElementById('nav-settings').onclick = function () {
+    if (uiMode === 'rewards') backToMainList();
+    if (pointsMode) exitPointsMode();
+    showSettings();
+  };
+  document.getElementById('nav-rewards').onclick = function () {
+    if (pointsMode) exitPointsMode();
+    uiMode = 'rewards';
+    document.getElementById('reward-panel').classList.remove('hidden');
+    document.getElementById('student-grid').classList.add('hidden');
+    document.getElementById('main-title').textContent = '奖励兑换';
+    renderRewardPanel();
+  };
+
+  function backToMainList() {
+    uiMode = 'main';
+    document.getElementById('reward-panel').classList.add('hidden');
+    document.getElementById('student-grid').classList.remove('hidden');
+    document.getElementById('main-title').textContent = '学生列表';
+  }
+
+  /** 初始化向导 */
+  function openWizard(forceNew) {
+    var step = 1;
+    var draft = { name: '', avatar: CLASS_EMOJIS[0], avatarIsImage: false, studentsText: '', parsed: [] };
+
+    function renderWizard() {
+      var nameEl = document.getElementById('wz-name');
+      if (nameEl) draft.name = nameEl.value;
+      var pasteEl = document.getElementById('wz-paste');
+      if (pasteEl) {
+        draft.studentsText = pasteEl.value;
+        draft.parsed = parseStudentPaste(pasteEl.value);
+      }
+
+      var body = '';
+      if (step === 1) {
+        body = '<p class="wizard-steps">步骤 1 / 4 · 班级信息</p>' +
+          '<div class="field"><label>班级名称</label><input type="text" id="wz-name" placeholder="例如：三年级二班" value="' + escapeHtml(draft.name) + '"/></div>' +
+          '<label>班级头像</label><div class="avatar-picks" id="wz-emojis"></div>' +
+          '<div class="field"><label>或上传图片</label><input type="file" id="wz-file" accept="image/*"/></div>';
+      } else if (step === 2) {
+        body = '<p class="wizard-steps">步骤 2 / 4 · 批量导入学生</p>' +
+          '<div class="field"><label>从表格复制粘贴</label><textarea id="wz-paste" placeholder="每行一个姓名，或 姓名,积分">' + escapeHtml(draft.studentsText) + '</textarea></div>' +
+          '<p class="hint" id="wz-preview"></p>';
+      } else if (step === 3) {
+        var assignedN = 0;
+        for (var ai = 0; ai < draft.parsed.length; ai++) {
+          if (draft.parsed[ai].houseTypeId) assignedN++;
+        }
+        var defLab = HOUSE_TYPES_CATALOG[0].icon + ' ' + HOUSE_TYPES_CATALOG[0].name;
+        var hint3 = assignedN === draft.parsed.length && draft.parsed.length > 0
+          ? '\u5df2\u4e3a\u5168\u90e8 ' + draft.parsed.length + ' \u540d\u5b66\u751f\u5206\u914d\u623f\u5c4b\u7c7b\u578b\uff08\u53ef\u518d\u6b21\u968f\u673a\uff09\u3002'
+          : '\u70b9\u51fb\u6309\u94ae\u4e3a\u6bcf\u4f4d\u5b66\u751f\u968f\u673a\u6307\u5b9a\u4e00\u79cd\u623f\u5c4b\uff1b\u8df3\u8fc7\u5219\u5168\u90e8\u4e3a\u9ed8\u8ba4\u300c' + escapeHtml(defLab) + '\u300d\u3002\u8fd4\u56de\u4e0a\u4e00\u6b65\u4fee\u6539\u540d\u5355\u540e\uff0c\u987b\u5728\u672c\u6b65\u91cd\u65b0\u968f\u673a\u3002';
+        body = '<p class="wizard-steps">\u6b65\u9aa4 3 / 4 \u00b7 \u623f\u5c4b\u5206\u914d</p>' +
+          '<p class="hint">\u5df2\u5bfc\u5165 ' + draft.parsed.length + ' \u540d\u5b66\u751f\u3002\u79ef\u5206\u589e\u957f\u540e\uff0c\u6bcf\u4eba\u6309<strong>\u81ea\u5df1\u7684\u623f\u5c4b\u7c7b\u578b</strong>\u81ea\u52a8\u5347\u9636\uff086 \u9636\uff09\u3002</p>' +
+          '<p class="hint" id="wz-house-hint">' + hint3 + '</p>' +
+          '<div class="btn-row" style="margin-top:12px;"><button type="button" class="btn" id="wz-random-house">\u4e00\u952e\u968f\u673a\u5206\u914d\u623f\u5c4b\u7c7b\u578b</button></div>';
+      } else {
+        body = '<p class="wizard-steps">步骤 4 / 4 · 完成</p>' +
+          '<p class="hint">点击开始使用，保存班级并进入主界面。</p>';
+      }
+      openModal(
+        '<h2>初始化向导</h2>' + body +
+        '<div class="btn-row">' +
+        (step > 1 ? '<button type="button" class="btn ghost" id="wz-prev">上一步</button>' : '') +
+        (step < 4 ? '<button type="button" class="btn" id="wz-next">下一步</button>' : '') +
+        (step === 4 ? '<button type="button" class="btn" id="wz-finish">开始使用</button>' : '') +
+        '<button type="button" class="btn secondary" id="wz-cancel">取消</button></div>',
+        true
+      );
+
+      if (step === 1) {
+        var box = document.getElementById('wz-emojis');
+        CLASS_EMOJIS.forEach(function (em) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'avatar-pick' + (draft.avatar === em && !draft.avatarIsImage ? ' on' : '');
+          b.textContent = em;
+          b.onclick = function () {
+            draft.avatar = em;
+            draft.avatarIsImage = false;
+            renderWizard();
+          };
+          box.appendChild(b);
+        });
+        document.getElementById('wz-file').onchange = function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function () {
+            draft.avatar = r.result;
+            draft.avatarIsImage = true;
+            renderWizard();
+          };
+          r.readAsDataURL(f);
+          e.target.value = '';
+        };
+      }
+      if (step === 2) {
+        var ta = document.getElementById('wz-paste');
+        var prev = document.getElementById('wz-preview');
+        function upd() {
+          draft.studentsText = ta.value;
+          draft.parsed = parseStudentPaste(ta.value);
+          prev.textContent = '预览：共 ' + draft.parsed.length + ' 人 — ' + draft.parsed.map(function (p) { return p.name; }).join('、');
+        }
+        ta.oninput = upd;
+        upd();
+      }
+      if (step === 3) {
+        document.getElementById('wz-random-house').onclick = function () {
+          if (!draft.parsed.length) return;
+          for (var ri = 0; ri < draft.parsed.length; ri++) {
+            draft.parsed[ri].houseTypeId = randomHouseTypeId();
+          }
+          alert('\u5df2\u4e3a ' + draft.parsed.length + ' \u540d\u5b66\u751f\u968f\u673a\u5206\u914d\u623f\u5c4b\u7c7b\u578b');
+          renderWizard();
+        };
+      }
+
+      var cancel = document.getElementById('wz-cancel');
+      cancel.onclick = function () { closeModal(); if (forceNew && !app.classes.length) { /* stay */ } };
+
+      var prevBtn = document.getElementById('wz-prev');
+      if (prevBtn) prevBtn.onclick = function () { step--; renderWizard(); };
+
+      var nextBtn = document.getElementById('wz-next');
+      if (nextBtn) nextBtn.onclick = function () {
+        if (step === 1) {
+          draft.name = (document.getElementById('wz-name').value || '').trim();
+          if (!draft.name) { alert('请输入班级名称'); return; }
+        }
+        if (step === 2 && !draft.parsed.length) { alert('请至少导入一名学生'); return; }
+        step++;
+        renderWizard();
+      };
+
+      var fin = document.getElementById('wz-finish');
+      if (fin) fin.onclick = function () {
+        var newCls = {
+          id: uid(),
+          name: draft.name,
+          avatar: draft.avatar,
+          avatarIsImage: !!draft.avatarIsImage,
+          students: draft.parsed.map(function (p) {
+            var av = randomStudentAvatarFields();
+            return {
+              id: uid(),
+              name: p.name,
+              score: p.score,
+              weeklyScore: 0,
+              avatarEmoji: av.avatarEmoji,
+              avatarUrl: av.avatarUrl,
+              acquiredHouseCount: 0,
+              houseTypeId: p.houseTypeId || DEFAULT_HOUSE_TYPE_ID,
+              houseBaselineScore: 0,
+              houseCustomName: '',
+              effectAssignments: randomEffectAssignments()
+            };
+          }),
+          pointLogs: [],
+          defaultHouseTypeId: DEFAULT_HOUSE_TYPE_ID,
+          weekStart: weekContext.weekStart
+        };
+        app.classes.push(newCls);
+        app.currentClassId = newCls.id;
+        saveAppState();
+        closeModal();
+        refreshAll();
+      };
+    }
+    renderWizard();
+  }
+
+  function refreshAll() {
+    weekContext = getWeekContext();
+    app.classes.forEach(function (c) { ensureWeekReset(c); });
+    saveAppState();
+    if (uiMode === 'rewards') backToMainList();
+    renderClassSelect();
+    updateClassAvatarDisplay();
+    var podium = getCurrentClass();
+    document.getElementById('podium-list').innerHTML = podium ? podiumHtml(podium) : '';
+    if (pointsMode) {
+      renderPointsLog();
+      renderBottomPointsBar();
+    }
+    renderStudents();
+    updateToggleHousePreviewButton();
+  }
+
+  function clearAuthPanelMsgs() {
+    var a = document.getElementById('auth-msg-register');
+    var b = document.getElementById('auth-msg-login');
+    if (a) a.textContent = '';
+    if (b) b.textContent = '';
+  }
+
+  function setAuthTab(which) {
+    var regTab = document.getElementById('auth-tab-register');
+    var logTab = document.getElementById('auth-tab-login');
+    var regPanel = document.getElementById('auth-panel-register');
+    var logPanel = document.getElementById('auth-panel-login');
+    if (!regTab || !logTab || !regPanel || !logPanel) return;
+    clearAuthPanelMsgs();
+    if (which === 'login') {
+      regTab.classList.remove('active');
+      logTab.classList.add('active');
+      regPanel.classList.add('hidden');
+      logPanel.classList.remove('hidden');
+    } else {
+      regTab.classList.add('active');
+      logTab.classList.remove('active');
+      regPanel.classList.remove('hidden');
+      logPanel.classList.add('hidden');
+    }
+  }
+
+  function openAuthOverlay() {
+    var overlay = document.getElementById('auth-overlay');
+    if (overlay) overlay.classList.remove('hidden');
+    setAuthTab(hasLocalUsers() ? 'login' : 'register');
+  }
+
+  function completeAuthSuccess(uidText) {
+    var key = getPendingAuthKey();
+    if (key) {
+      setActivated(key, uidText);
+      clearPendingAuth();
+    } else if (!isDeviceActivated()) {
+      alert('状态异常：缺少已验证密钥，请重新输入激活码。');
+      return;
+    }
+    var authEl = document.getElementById('auth-overlay');
+    if (authEl) authEl.classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    bootApp();
+  }
+
+  function tryActivation() {
+    var keyInput = document.getElementById('act-key');
+    var msg = document.getElementById('act-msg');
+    msg.textContent = '';
+
+    var key = normalizeKey(keyInput.value);
+    var keyRes = isKeyAllowed(key);
+    if (!keyRes.ok) {
+      msg.textContent = keyRes.msg || '密钥无效';
+      return;
+    }
+
+    setPendingAuth(key);
+    document.getElementById('activation-overlay').classList.add('hidden');
+    openAuthOverlay();
+  }
+
+  function submitRegister() {
+    clearAuthPanelMsgs();
+    var msg = document.getElementById('auth-msg-register');
+    var uidInput = document.getElementById('reg-uid');
+    var pwdInput = document.getElementById('reg-pwd');
+    var pwd2Input = document.getElementById('reg-pwd2');
+    var res = registerNewUser(
+      uidInput ? uidInput.value : '',
+      pwdInput ? pwdInput.value : '',
+      pwd2Input ? pwd2Input.value : ''
+    );
+    if (!res.ok) {
+      msg.textContent = res.msg || '注册失败';
+      return;
+    }
+    completeAuthSuccess(res.uid);
+  }
+
+  function submitLogin() {
+    clearAuthPanelMsgs();
+    var msg = document.getElementById('auth-msg-login');
+    var uidInput = document.getElementById('login-uid');
+    var pwdInput = document.getElementById('login-pwd');
+    var res = loginExistingUser(
+      uidInput ? uidInput.value : '',
+      pwdInput ? pwdInput.value : ''
+    );
+    if (!res.ok) {
+      msg.textContent = res.msg || '登录失败';
+      return;
+    }
+    completeAuthSuccess(res.uid);
+  }
+
+  function backToActivationFromAuth() {
+    clearPendingAuth();
+    clearAuthPanelMsgs();
+    document.getElementById('auth-overlay').classList.add('hidden');
+    document.getElementById('activation-overlay').classList.remove('hidden');
+  }
+
+  function bootApp() {
+    if (!app.classes.length) {
+      openWizard(false);
+    }
+    refreshAll();
+  }
+
+  document.getElementById('act-submit').onclick = tryActivation;
+
+  var authTabReg = document.getElementById('auth-tab-register');
+  var authTabLog = document.getElementById('auth-tab-login');
+  if (authTabReg) authTabReg.onclick = function () { setAuthTab('register'); };
+  if (authTabLog) authTabLog.onclick = function () { setAuthTab('login'); };
+
+  var btnReg = document.getElementById('btn-register-submit');
+  var btnLog = document.getElementById('btn-login-submit');
+  if (btnReg) btnReg.onclick = submitRegister;
+  if (btnLog) btnLog.onclick = submitLogin;
+
+  var authBack = document.getElementById('auth-back-key');
+  if (authBack) authBack.onclick = backToActivationFromAuth;
+
+  function showSelfCheckResultInAlert() {
+    runHouseImageSelfCheck().then(function (res) {
+      var msg = '图片自检完成\n' +
+        '总数：' + res.total + '\n' +
+        '成功：' + res.ok + '\n' +
+        '失败：' + res.failed + '\n\n' +
+        (res.failed ? '失败明细已输出到控制台（F12）' : '全部图片可访问');
+      alert(msg);
+    }).catch(function (err) {
+      alert('图片自检失败：' + (err && err.message ? err.message : err));
+    });
+  }
+
+  var selfCheckBtn = document.getElementById('btn-house-self-check');
+  if (selfCheckBtn) {
+    selfCheckBtn.onclick = showSelfCheckResultInAlert;
+  }
+
+  /** 暴露给下一阶段：目录、阶段门槛、运行主题 */
+  window.dreamHouseExports = {
+    HOUSE_TYPES_CATALOG: HOUSE_TYPES_CATALOG,
+    HOUSE_STAGE_MIN_SCORES: HOUSE_STAGE_MIN_SCORES,
+    runHouseImageSelfCheck: runHouseImageSelfCheck,
+    get houseTypes() {
+      return app.global.houseThemes[0] ? houseTypesFromTheme(app.global.houseThemes[0]) : [];
+    },
+    get houseThemes() { return app.global.houseThemes; },
+    set houseThemes(v) { app.global.houseThemes = v; saveAppState(); },
+    getHouseTypesForClassId: function (classId) {
+      var cl = app.classes.filter(function (c) { return c.id === classId; })[0];
+      var theme = cl ? getHouseThemeForClass(cl) : app.global.houseThemes[0];
+      return houseTypesFromTheme(theme);
+    },
+    getThemeForHouseTypeId: function (typeId) {
+      for (var i = 0; i < app.global.houseThemes.length; i++) {
+        if (app.global.houseThemes[i].id === typeId) return app.global.houseThemes[i];
+      }
+      return app.global.houseThemes[0];
+    }
+  };
+
+  (function migrateActivationDoneFlag() {
+    var auth = loadAuthState();
+    if (!auth || !auth.currentUid || auth.activationDone) return;
+    if (isDeviceActivated() || (auth.users && auth.users[auth.currentUid])) {
+      auth.activationDone = true;
+      saveAuthState(auth);
+    }
+  })();
+
+  /** 已在本机记住登录则直接进入（不依赖设备激活表与指纹一致） */
+  var hasAutoLogin = isRememberedLogin();
+  if (hasAutoLogin) {
+    document.getElementById('activation-overlay').classList.add('hidden');
+    document.getElementById('auth-overlay').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    bootApp();
+  } else if (hasPendingAuth()) {
+    document.getElementById('activation-overlay').classList.add('hidden');
+    document.getElementById('app').classList.add('hidden');
+    openAuthOverlay();
+  } else if (hasLocalUsers() || isDeviceActivated()) {
+    /** 无待激活但本机已有账号/已激活设备：直接给登录入口，避免反复回到激活页 */
+    document.getElementById('activation-overlay').classList.add('hidden');
+    document.getElementById('app').classList.add('hidden');
+    openAuthOverlay();
+    setAuthTab('login');
+  } else {
+    document.getElementById('auth-overlay').classList.add('hidden');
+  }
+
+  var actKeyEl = document.getElementById('act-key');
+  if (actKeyEl) {
+    actKeyEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') tryActivation();
+    });
+  }
+  function bindEnterSubmit(ids, fn) {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') fn();
+      });
+    });
+  }
+  bindEnterSubmit(['reg-uid', 'reg-pwd', 'reg-pwd2'], submitRegister);
+  bindEnterSubmit(['login-uid', 'login-pwd'], submitLogin);
+
+  window.addEventListener('pagehide', function () {
+    persistFileBundleSnapshot();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') persistFileBundleSnapshot();
+  });
+})();
+  </script>
+</body>
+</html>
